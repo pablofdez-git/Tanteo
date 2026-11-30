@@ -7,24 +7,29 @@ import { pulsarTecla } from '../lib/teclado';
 import { colors } from '../theme';
 import BotonesRapidos from './BotonesRapidos';
 import BotonPrincipal from './BotonPrincipal';
+import SelectorCategoria from './SelectorCategoria';
 import SelectorSigno from './SelectorSigno';
 import TecladoNumerico from './TecladoNumerico';
 
 // Panel inferior para sumar o restar puntos a un jugador.
-export default function PanelPuntuar({ participante, onAnotar, onCerrar }) {
+// Si el juego tiene categorías, hay que elegir una antes de anotar.
+export default function PanelPuntuar({ participante, categorias = [], onAnotar, onCerrar }) {
   const [signo, setSigno] = useState(1);
   const [cantidad, setCantidad] = useState('');
+  const [categoria, setCategoria] = useState(null);
   const anotando = useRef(false);
   const margenes = useSafeAreaInsets();
 
   const puntos = signo * Number(cantidad);
   const texto = puntos === 0 ? '0' : conSigno(puntos);
 
+  const faltaCategoria = categorias.length > 0 && !categoria;
+
   const anotar = async () => {
     // Evita anotar dos veces al pulsar dos veces seguidas.
-    if (puntos === 0 || anotando.current) return;
+    if (puntos === 0 || faltaCategoria || anotando.current) return;
     anotando.current = true;
-    await onAnotar(puntos);
+    await onAnotar(puntos, categoria);
   };
 
   return (
@@ -43,6 +48,13 @@ export default function PanelPuntuar({ participante, onAnotar, onCerrar }) {
               </Text>
               <SelectorSigno signo={signo} onCambiar={setSigno} />
             </View>
+            {categorias.length > 0 && (
+              <SelectorCategoria
+                categorias={categorias}
+                elegida={categoria}
+                onElegir={setCategoria}
+              />
+            )}
             <View style={styles.resultado}>
               <Text style={styles.cantidad}>{texto}</Text>
               <Text style={styles.cambio}>
@@ -54,9 +66,11 @@ export default function PanelPuntuar({ participante, onAnotar, onCerrar }) {
               onTecla={(tecla) => setCantidad((actual) => pulsarTecla(actual, tecla))}
             />
             <BotonPrincipal
-              texto={`Anotar ${texto} a ${participante.nombre}`}
+              texto={
+                faltaCategoria ? 'Elige una categoría' : `Anotar ${texto} a ${participante.nombre}`
+              }
               onPress={anotar}
-              desactivado={puntos === 0}
+              desactivado={puntos === 0 || faltaCategoria}
             />
           </ScrollView>
         </View>

@@ -27,8 +27,8 @@ export function usePartida(id) {
     await recargar();
   };
 
-  const corregir = async (jugadorId, puntos) => {
-    await corregirPuntos(db, { partidaId: id, jugadorId, puntos });
+  const corregir = async (jugadorId, puntos, categoria) => {
+    await corregirPuntos(db, { partidaId: id, jugadorId, puntos, categoria });
     await recargar();
   };
 

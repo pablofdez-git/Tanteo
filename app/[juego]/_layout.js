@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 
-import { buscarJuego } from '../../src/data/buscarJuego';
+import { buscarJuego } from '../../src/games';
 import { JuegoActual } from '../../src/data/juegoActual';
 import { colors } from '../../src/theme';
 

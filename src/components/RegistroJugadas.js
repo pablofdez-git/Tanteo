@@ -2,11 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatearTiempo } from '../lib/cronometro';
+import { nombreCategoria } from '../lib/juegos';
 import { conSigno } from '../lib/posiciones';
 import { colors } from '../theme';
 
 // Lista de anotaciones (la más reciente arriba) con el botón de deshacer.
-export default function RegistroJugadas({ jugadas, onDeshacer }) {
+export default function RegistroJugadas({ jugadas, categorias, onDeshacer }) {
   const vacio = jugadas.length === 0;
 
   return (
@@ -30,6 +31,9 @@ export default function RegistroJugadas({ jugadas, onDeshacer }) {
             <View style={[styles.punto, { backgroundColor: jugada.color }]} />
             <Text style={styles.nombre} numberOfLines={1}>
               {jugada.nombre}
+            </Text>
+            <Text style={styles.categoria}>
+              {nombreCategoria(categorias, jugada.categoria)}
             </Text>
             <Text style={styles.puntos}>{conSigno(jugada.puntos)}</Text>
             <Text style={styles.tiempo}>
@@ -69,6 +73,7 @@ const styles = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 42 },
   punto: { width: 8, height: 8, borderRadius: 4 },
   nombre: { flex: 1, color: colors.text, fontSize: 14 },
+  categoria: { color: colors.muted, fontSize: 13 },
   puntos: { color: colors.text, fontSize: 15, fontWeight: 'bold' },
   tiempo: {
     width: 62,

@@ -8,7 +8,7 @@ import FilaClasificacion from '../../src/components/FilaClasificacion';
 import FotoPartida from '../../src/components/FotoPartida';
 import GraficaPartida from '../../src/components/GraficaPartida';
 import PanelPuntuar from '../../src/components/PanelPuntuar';
-import { buscarJuego } from '../../src/data/buscarJuego';
+import { buscarJuego } from '../../src/games';
 import { usePartida } from '../../src/data/usePartida';
 import { clasificar } from '../../src/lib/clasificacion';
 import { formatearTiempo } from '../../src/lib/cronometro';
@@ -27,8 +27,8 @@ export default function DetallePartida() {
 
   const elegido = partida.participantes.find((participante) => participante.id === corrigiendo);
 
-  const guardarCorreccion = async (puntos) => {
-    await corregir(corrigiendo, puntos);
+  const guardarCorreccion = async (puntos, categoria) => {
+    await corregir(corrigiendo, puntos, categoria);
     setCorrigiendo(null);
   };
 
@@ -80,6 +80,7 @@ export default function DetallePartida() {
       {elegido && (
         <PanelPuntuar
           participante={elegido}
+          categorias={buscarJuego(partida.juego_id)?.categorias}
           onAnotar={guardarCorreccion}
           onCerrar={() => setCorrigiendo(null)}
         />

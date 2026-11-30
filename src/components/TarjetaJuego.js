@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { textoModo } from '../lib/juegos';
 import { colors } from '../theme';
 import IconoJuego from './IconoJuego';
 
@@ -18,7 +19,7 @@ export default function TarjetaJuego({ juego, partidas = 0 }) {
         <IconoJuego nombre={juego.icono} size={30} color={juego.colorIcono} />
       </View>
       <Text style={styles.nombre}>{juego.nombre}</Text>
-      <Text style={styles.modo}>{juego.modo}</Text>
+      <Text style={styles.modo}>{textoModo(juego)}</Text>
       <Text style={styles.info}>
         {partidas === 0 ? 'Sin partidas aún' : `${partidas} ${partidas === 1 ? 'partida' : 'partidas'}`}
       </Text>

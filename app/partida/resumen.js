@@ -7,7 +7,7 @@ import BotonPrincipal from '../../src/components/BotonPrincipal';
 import BotonTexto from '../../src/components/BotonTexto';
 import FilaClasificacion from '../../src/components/FilaClasificacion';
 import FotoPartida from '../../src/components/FotoPartida';
-import { buscarJuego } from '../../src/data/buscarJuego';
+import { buscarJuego } from '../../src/games';
 import { usePartida } from '../../src/data/usePartida';
 import { usePartidaEnCurso } from '../../src/data/usePartidaEnCurso';
 import { clasificar } from '../../src/lib/clasificacion';

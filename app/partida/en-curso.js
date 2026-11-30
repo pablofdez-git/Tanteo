@@ -9,7 +9,7 @@ import Cronometro from '../../src/components/Cronometro';
 import PanelPuntuar from '../../src/components/PanelPuntuar';
 import RegistroJugadas from '../../src/components/RegistroJugadas';
 import TarjetaParticipante from '../../src/components/TarjetaParticipante';
-import { buscarJuego } from '../../src/data/buscarJuego';
+import { buscarJuego } from '../../src/games';
 import { usePartidaEnCurso } from '../../src/data/usePartidaEnCurso';
 import { textoPosicion } from '../../src/lib/posiciones';
 import { colors } from '../../src/theme';
@@ -27,8 +27,11 @@ export default function EnCurso() {
 
   const elegido = partida.participantes.find((participante) => participante.id === puntuando);
 
-  const guardarPuntos = async (puntos) => {
-    await anotar({ jugadorId: puntuando, puntos });
+  const juego = buscarJuego(partida.juego_id);
+  const categorias = juego?.categorias ?? [];
+
+  const guardarPuntos = async (puntos, categoria) => {
+    await anotar({ jugadorId: puntuando, puntos, categoria });
     setPuntuando(null);
   };
 
@@ -70,7 +73,7 @@ export default function EnCurso() {
 
   return (
     <>
-      <Stack.Screen options={{ title: buscarJuego(partida.juego_id)?.nombre }} />
+      <Stack.Screen options={{ title: juego?.nombre }} />
       <ScrollView
         style={styles.pantalla}
         contentContainerStyle={[styles.contenido, { paddingBottom: margenes.bottom + 16 }]}
@@ -81,18 +84,24 @@ export default function EnCurso() {
             <TarjetaParticipante
               key={participante.id}
               participante={participante}
+              categorias={categorias}
               posicion={textoPosicion(participante, partida.participantes)}
               onPress={() => setPuntuando(participante.id)}
             />
           ))}
         </View>
-        <RegistroJugadas jugadas={partida.jugadas} onDeshacer={deshacerUltima} />
+        <RegistroJugadas
+          jugadas={partida.jugadas}
+          categorias={categorias}
+          onDeshacer={deshacerUltima}
+        />
         <BotonPrincipal texto="Finalizar partida" onPress={confirmarFinalizar} />
         <BotonTexto texto="Descartar partida" onPress={confirmarDescartar} peligro />
       </ScrollView>
       {elegido && (
         <PanelPuntuar
           participante={elegido}
+          categorias={categorias}
           onAnotar={guardarPuntos}
           onCerrar={() => setPuntuando(null)}
         />

@@ -1,11 +1,12 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { nombreCategoria } from '../lib/juegos';
 import { conSigno } from '../lib/posiciones';
 import { colors } from '../theme';
 
 // Un jugador dentro de la partida. Al tocarlo se abre el panel de puntuar.
-export default function TarjetaParticipante({ participante, posicion, onPress }) {
-  const { nombre, color, total, ultima } = participante;
+export default function TarjetaParticipante({ participante, categorias, posicion, onPress }) {
+  const { nombre, color, total, ultima, ultima_categoria } = participante;
 
   return (
     <Pressable
@@ -27,7 +28,7 @@ export default function TarjetaParticipante({ participante, posicion, onPress })
       </View>
       <Text style={styles.total}>{total}</Text>
       <Text style={styles.detalle}>
-        {ultima === null ? 'Sin jugadas' : `Última: ${conSigno(ultima)}`}
+        {ultima === null ? 'Sin jugadas' : `Última: ${conSigno(ultima)} ${nombreCategoria(categorias, ultima_categoria)}`}
       </Text>
     </Pressable>
   );

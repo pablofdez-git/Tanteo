@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { buscarJuego } from '../data/buscarJuego';
+import { buscarJuego } from '../games';
 import { useTiempoJugado } from '../lib/useTiempoJugado';
 import { colors } from '../theme';
 

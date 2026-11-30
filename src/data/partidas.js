@@ -95,7 +95,11 @@ function listarParticipantes(db, partidaId) {
        (SELECT puntos FROM jugadas
         WHERE partida_id = pj.partida_id AND jugador_id = pj.jugador_id
           AND borrado_en IS NULL
-        ORDER BY momento DESC, rowid DESC LIMIT 1) AS ultima
+        ORDER BY momento DESC, rowid DESC LIMIT 1) AS ultima,
+       (SELECT categoria FROM jugadas
+        WHERE partida_id = pj.partida_id AND jugador_id = pj.jugador_id
+          AND borrado_en IS NULL
+        ORDER BY momento DESC, rowid DESC LIMIT 1) AS ultima_categoria
      FROM partida_jugadores pj
      JOIN jugadores j ON j.id = pj.jugador_id
      WHERE pj.partida_id = ? AND pj.borrado_en IS NULL
@@ -107,7 +111,7 @@ function listarParticipantes(db, partidaId) {
 // De la más reciente a la más antigua.
 function listarJugadas(db, partidaId) {
   return db.getAllAsync(
-    `SELECT jg.id, jg.jugador_id, jg.puntos, jg.tiempo_juego, j.nombre, j.color
+    `SELECT jg.id, jg.jugador_id, jg.categoria, jg.puntos, jg.tiempo_juego, j.nombre, j.color
      FROM jugadas jg
      JOIN jugadores j ON j.id = jg.jugador_id
      WHERE jg.partida_id = ? AND jg.borrado_en IS NULL
@@ -131,7 +135,7 @@ export function corregirPuntos(db, jugada) {
 }
 
 // Debe llamarse dentro de una transacción.
-async function insertarJugada(db, { partidaId, jugadorId, puntos }) {
+async function insertarJugada(db, { partidaId, jugadorId, puntos, categoria = null }) {
   const ahora = Date.now();
   const partida = await db.getFirstAsync(
     'SELECT duracion, reanudada_en FROM partidas WHERE id = ?',
@@ -139,9 +143,20 @@ async function insertarJugada(db, { partidaId, jugadorId, puntos }) {
   );
   await db.runAsync(
     `INSERT INTO jugadas
-       (id, partida_id, jugador_id, puntos, momento, tiempo_juego, creado_en, actualizado_en)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [randomUUID(), partidaId, jugadorId, puntos, ahora, tiempoJugado(partida, ahora), ahora, ahora]
+       (id, partida_id, jugador_id, categoria, puntos, momento, tiempo_juego,
+        creado_en, actualizado_en)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      randomUUID(),
+      partidaId,
+      jugadorId,
+      categoria,
+      puntos,
+      ahora,
+      tiempoJugado(partida, ahora),
+      ahora,
+      ahora,
+    ]
   );
   await db.runAsync(
     `UPDATE partida_jugadores SET total = total + ?, actualizado_en = ?

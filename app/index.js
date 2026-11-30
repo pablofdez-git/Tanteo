@@ -3,9 +3,9 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import BannerPartida from '../src/components/BannerPartida';
 import TarjetaJuego from '../src/components/TarjetaJuego';
-import { juegosPrueba } from '../src/data/juegosPrueba';
 import { usePartidaEnCurso } from '../src/data/usePartidaEnCurso';
 import { useRecuentoPartidas } from '../src/data/useRecuentoPartidas';
+import { juegos } from '../src/games';
 import { colors } from '../src/theme';
 
 // Pantalla de inicio: Mis juegos.
@@ -20,7 +20,7 @@ export default function MisJuegos() {
         <BannerPartida partida={partida} onPress={() => router.push('/partida/en-curso')} />
       )}
       <View style={styles.rejilla}>
-        {juegosPrueba.map((juego) => (
+        {juegos.map((juego) => (
           <TarjetaJuego key={juego.id} juego={juego} partidas={recuento[juego.id]} />
         ))}
       </View>
