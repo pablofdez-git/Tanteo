@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BotonBorrar from '../../src/components/BotonBorrar';
 import FilaClasificacion from '../../src/components/FilaClasificacion';
+import GraficaPartida from '../../src/components/GraficaPartida';
 import { buscarJuego } from '../../src/data/buscarJuego';
 import { usePartida } from '../../src/data/usePartida';
 import { clasificar } from '../../src/lib/clasificacion';
@@ -55,6 +56,9 @@ export default function DetallePartida() {
         {clasificar(partida.participantes).map((participante) => (
           <FilaClasificacion key={participante.id} participante={participante} />
         ))}
+        {partida.jugadas.length > 0 && (
+          <GraficaPartida participantes={partida.participantes} jugadas={partida.jugadas} />
+        )}
       </ScrollView>
     </>
   );

@@ -55,7 +55,10 @@ export async function obtenerPartida(db, id) {
   );
   if (!partida) return null;
 
-  return { ...partida, participantes: await listarParticipantes(db, id) };
+  const participantes = await listarParticipantes(db, id);
+  const jugadas = await listarJugadas(db, id);
+
+  return { ...partida, participantes, jugadas };
 }
 
 // Partidas terminadas de un juego, de la más reciente a la más antigua.
@@ -104,7 +107,7 @@ function listarParticipantes(db, partidaId) {
 // De la más reciente a la más antigua.
 function listarJugadas(db, partidaId) {
   return db.getAllAsync(
-    `SELECT jg.id, jg.puntos, jg.tiempo_juego, j.nombre, j.color
+    `SELECT jg.id, jg.jugador_id, jg.puntos, jg.tiempo_juego, j.nombre, j.color
      FROM jugadas jg
      JOIN jugadores j ON j.id = jg.jugador_id
      WHERE jg.partida_id = ? AND jg.borrado_en IS NULL
