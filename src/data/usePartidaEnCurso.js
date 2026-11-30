@@ -6,6 +6,8 @@ import {
   anotarJugada,
   crearPartida,
   descartarPartida,
+  deshacerUltimaJugada,
+  finalizarPartida,
   obtenerPartidaEnCurso,
   pausarPartida,
   reanudarPartida,
@@ -39,5 +41,7 @@ export function usePartidaEnCurso() {
     pausar: () => ejecutar(pausarPartida, partida.id),
     reanudar: () => ejecutar(reanudarPartida, partida.id),
     descartar: () => ejecutar(descartarPartida, partida.id),
+    deshacer: () => ejecutar(deshacerUltimaJugada, partida.id),
+    finalizar: () => ejecutar(finalizarPartida, partida.id),
   };
 }

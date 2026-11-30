@@ -1,11 +1,13 @@
 import { Stack, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import BotonPrincipal from '../../src/components/BotonPrincipal';
 import BotonTexto from '../../src/components/BotonTexto';
 import Cronometro from '../../src/components/Cronometro';
 import PanelPuntuar from '../../src/components/PanelPuntuar';
+import RegistroJugadas from '../../src/components/RegistroJugadas';
 import TarjetaParticipante from '../../src/components/TarjetaParticipante';
 import { buscarJuego } from '../../src/data/buscarJuego';
 import { usePartidaEnCurso } from '../../src/data/usePartidaEnCurso';
@@ -13,8 +15,10 @@ import { textoPosicion } from '../../src/lib/posiciones';
 import { colors } from '../../src/theme';
 
 export default function EnCurso() {
-  const { partida, anotar, pausar, reanudar, descartar } = usePartidaEnCurso();
+  const { partida, anotar, pausar, reanudar, descartar, deshacer, finalizar } =
+    usePartidaEnCurso();
   const [puntuando, setPuntuando] = useState(null); // id del jugador con el panel abierto
+  const ocupado = useRef(false); // evita dos operaciones a la vez por un doble toque
   const router = useRouter();
   const margenes = useSafeAreaInsets();
 
@@ -26,6 +30,28 @@ export default function EnCurso() {
   const guardarPuntos = async (puntos) => {
     await anotar({ jugadorId: puntuando, puntos });
     setPuntuando(null);
+  };
+
+  const deshacerUltima = async () => {
+    if (ocupado.current) return;
+    ocupado.current = true;
+    await deshacer();
+    ocupado.current = false;
+  };
+
+  const confirmarFinalizar = () => {
+    Alert.alert('Finalizar partida', 'Se guardará el resultado y no podrás seguir puntuando.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Finalizar',
+        onPress: async () => {
+          const { id } = partida;
+          await finalizar();
+          // "replace" para que la flecha de volver no regrese a la partida cerrada.
+          router.replace({ pathname: '/partida/resumen', params: { id } });
+        },
+      },
+    ]);
   };
 
   const confirmarDescartar = () => {
@@ -60,6 +86,8 @@ export default function EnCurso() {
             />
           ))}
         </View>
+        <RegistroJugadas jugadas={partida.jugadas} onDeshacer={deshacerUltima} />
+        <BotonPrincipal texto="Finalizar partida" onPress={confirmarFinalizar} />
         <BotonTexto texto="Descartar partida" onPress={confirmarDescartar} peligro />
       </ScrollView>
       {elegido && (

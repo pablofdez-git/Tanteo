@@ -73,4 +73,12 @@ export async function iniciarBaseDatos(db) {
       PRAGMA user_version = 3;
     `);
   }
+
+  if (version < 4) {
+    // Lo que marcaba el cronómetro al anotar (vacío en las jugadas antiguas).
+    await db.execAsync(`
+      ALTER TABLE jugadas ADD COLUMN tiempo_juego INTEGER;
+      PRAGMA user_version = 4;
+    `);
+  }
 }

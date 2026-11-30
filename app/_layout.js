@@ -28,6 +28,7 @@ export default function RootLayout() {
         <Stack.Screen name="jugadores" options={{ title: 'Jugadores' }} />
         <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
         <Stack.Screen name="partida/en-curso" options={{ title: 'Partida en curso' }} />
+        <Stack.Screen name="partida/resumen" options={{ title: 'Resumen' }} />
       </Stack>
     </SQLiteProvider>
   );

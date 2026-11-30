@@ -1,5 +1,8 @@
 import { randomUUID } from 'expo-crypto';
 
+import { clasificar } from '../lib/clasificacion';
+import { tiempoJugado } from '../lib/cronometro';
+
 // Consultas de partidas. Solo puede haber una en curso a la vez.
 
 export async function crearPartida(db, { juegoId, jugadorIds }) {
@@ -37,9 +40,27 @@ export async function obtenerPartidaEnCurso(db) {
   );
   if (!partida) return null;
 
-  // No se filtran los jugadores borrados: siguen formando parte de la partida.
-  const participantes = await db.getAllAsync(
-    `SELECT j.id, j.nombre, j.color, pj.orden, pj.total,
+  const participantes = await listarParticipantes(db, partida.id);
+  const jugadas = await listarJugadas(db, partida.id);
+
+  return { ...partida, participantes, jugadas };
+}
+
+// Devuelve una partida concreta (también terminada), o null si no existe.
+export async function obtenerPartida(db, id) {
+  const partida = await db.getFirstAsync(
+    'SELECT id, juego_id, duracion FROM partidas WHERE id = ? AND borrado_en IS NULL',
+    [id]
+  );
+  if (!partida) return null;
+
+  return { ...partida, participantes: await listarParticipantes(db, id) };
+}
+
+// No se filtran los jugadores borrados: siguen formando parte de la partida.
+function listarParticipantes(db, partidaId) {
+  return db.getAllAsync(
+    `SELECT j.id, j.nombre, j.color, pj.orden, pj.total, pj.posicion, pj.ganador,
        (SELECT puntos FROM jugadas
         WHERE partida_id = pj.partida_id AND jugador_id = pj.jugador_id
           AND borrado_en IS NULL
@@ -48,10 +69,20 @@ export async function obtenerPartidaEnCurso(db) {
      JOIN jugadores j ON j.id = pj.jugador_id
      WHERE pj.partida_id = ? AND pj.borrado_en IS NULL
      ORDER BY pj.orden`,
-    [partida.id]
+    [partidaId]
   );
+}
 
-  return { ...partida, participantes };
+// De la más reciente a la más antigua.
+function listarJugadas(db, partidaId) {
+  return db.getAllAsync(
+    `SELECT jg.id, jg.puntos, jg.tiempo_juego, j.nombre, j.color
+     FROM jugadas jg
+     JOIN jugadores j ON j.id = jg.jugador_id
+     WHERE jg.partida_id = ? AND jg.borrado_en IS NULL
+     ORDER BY jg.momento DESC, jg.rowid DESC`,
+    [partidaId]
+  );
 }
 
 // Guarda la anotación y actualiza el total del jugador a la vez.
@@ -59,16 +90,78 @@ export function anotarJugada(db, { partidaId, jugadorId, puntos }) {
   const ahora = Date.now();
 
   return db.withTransactionAsync(async () => {
+    const partida = await db.getFirstAsync(
+      'SELECT duracion, reanudada_en FROM partidas WHERE id = ?',
+      [partidaId]
+    );
     await db.runAsync(
       `INSERT INTO jugadas
-         (id, partida_id, jugador_id, puntos, momento, creado_en, actualizado_en)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [randomUUID(), partidaId, jugadorId, puntos, ahora, ahora, ahora]
+         (id, partida_id, jugador_id, puntos, momento, tiempo_juego, creado_en, actualizado_en)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        randomUUID(),
+        partidaId,
+        jugadorId,
+        puntos,
+        ahora,
+        tiempoJugado(partida, ahora),
+        ahora,
+        ahora,
+      ]
     );
     await db.runAsync(
       `UPDATE partida_jugadores SET total = total + ?, actualizado_en = ?
        WHERE partida_id = ? AND jugador_id = ?`,
       [puntos, ahora, partidaId, jugadorId]
+    );
+  });
+}
+
+// Anula la última jugada (la marca como borrada) y corrige el total.
+export function deshacerUltimaJugada(db, partidaId) {
+  const ahora = Date.now();
+
+  return db.withTransactionAsync(async () => {
+    const jugada = await db.getFirstAsync(
+      `SELECT id, jugador_id, puntos FROM jugadas
+       WHERE partida_id = ? AND borrado_en IS NULL
+       ORDER BY momento DESC, rowid DESC LIMIT 1`,
+      [partidaId]
+    );
+    if (!jugada) return;
+
+    await db.runAsync('UPDATE jugadas SET borrado_en = ?, actualizado_en = ? WHERE id = ?', [
+      ahora,
+      ahora,
+      jugada.id,
+    ]);
+    await db.runAsync(
+      `UPDATE partida_jugadores SET total = total - ?, actualizado_en = ?
+       WHERE partida_id = ? AND jugador_id = ?`,
+      [jugada.puntos, ahora, partidaId, jugada.jugador_id]
+    );
+  });
+}
+
+// Para el cronómetro, marca la partida como terminada y guarda el resultado.
+export function finalizarPartida(db, partidaId) {
+  const ahora = Date.now();
+
+  return db.withTransactionAsync(async () => {
+    await pausarPartida(db, partidaId);
+    const participantes = await listarParticipantes(db, partidaId);
+
+    for (const { id, posicion, ganador } of clasificar(participantes)) {
+      await db.runAsync(
+        `UPDATE partida_jugadores SET posicion = ?, ganador = ?, actualizado_en = ?
+         WHERE partida_id = ? AND jugador_id = ?`,
+        [posicion, ganador ? 1 : 0, ahora, partidaId, id]
+      );
+    }
+
+    await db.runAsync(
+      "UPDATE partidas SET estado = 'terminada', actualizado_en = ? WHERE id = ?",
+      [ahora, partidaId]
     );
   });
 }
