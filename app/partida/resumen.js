@@ -1,12 +1,15 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { useRef } from 'react';
+import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BotonPrincipal from '../../src/components/BotonPrincipal';
+import BotonTexto from '../../src/components/BotonTexto';
 import FilaClasificacion from '../../src/components/FilaClasificacion';
 import FotoPartida from '../../src/components/FotoPartida';
 import { buscarJuego } from '../../src/data/buscarJuego';
 import { usePartida } from '../../src/data/usePartida';
+import { usePartidaEnCurso } from '../../src/data/usePartidaEnCurso';
 import { clasificar } from '../../src/lib/clasificacion';
 import { formatearTiempo } from '../../src/lib/cronometro';
 import { colors } from '../../src/theme';
@@ -15,10 +18,28 @@ import { colors } from '../../src/theme';
 export default function Resumen() {
   const { id } = useLocalSearchParams();
   const { partida, ponerFoto } = usePartida(id);
+  const { partida: enCurso, crear } = usePartidaEnCurso();
   const router = useRouter();
   const margenes = useSafeAreaInsets();
+  const creando = useRef(false); // evita dos partidas por un doble toque
 
   if (!partida) return null;
+
+  // Otra partida del mismo juego, con los mismos jugadores y orden de turno.
+  const revancha = async () => {
+    // undefined = aún no se sabe si hay una en curso.
+    if (enCurso === undefined || creando.current) return;
+    if (enCurso) {
+      Alert.alert('Ya hay una partida en curso', 'Termínala o descártala antes.');
+      return;
+    }
+    creando.current = true;
+    await crear({
+      juegoId: partida.juego_id,
+      jugadorIds: partida.participantes.map((participante) => participante.id),
+    });
+    router.replace('/partida/en-curso');
+  };
 
   return (
     <ScrollView
@@ -32,7 +53,8 @@ export default function Resumen() {
         <FilaClasificacion key={participante.id} participante={participante} />
       ))}
       <FotoPartida foto={partida.foto_uri} onCambiar={ponerFoto} />
-      <BotonPrincipal texto="Volver al inicio" onPress={() => router.dismissAll()} />
+      <BotonPrincipal texto="Revancha" onPress={revancha} />
+      <BotonTexto texto="Volver al inicio" onPress={() => router.dismissAll()} />
     </ScrollView>
   );
 }
