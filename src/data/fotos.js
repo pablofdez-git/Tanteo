@@ -20,6 +20,23 @@ export function uriFoto(nombre) {
   return new File(carpeta(), nombre).uri;
 }
 
+// Para la copia de seguridad: contenido de una foto, o null si no está.
+export async function leerFoto(nombre) {
+  const archivo = new File(carpeta(), nombre);
+  return archivo.exists ? archivo.bytes() : null;
+}
+
+export async function escribirFoto(nombre, contenido) {
+  // El nombre viene de un archivo externo: no puede apuntar a otra carpeta.
+  if (!/^[\w-]+\.\w+$/.test(nombre)) return;
+  carpeta().create({ idempotent: true, intermediates: true });
+
+  const archivo = new File(carpeta(), nombre);
+  if (archivo.exists) return;
+  archivo.create();
+  await archivo.write(contenido);
+}
+
 export function borrarFoto(nombre) {
   const archivo = new File(carpeta(), nombre);
   if (archivo.exists) archivo.delete();
