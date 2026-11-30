@@ -4,6 +4,7 @@ import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BotonBorrar from '../../src/components/BotonBorrar';
+import DesgloseCategorias from '../../src/components/DesgloseCategorias';
 import FilaClasificacion from '../../src/components/FilaClasificacion';
 import FotoPartida from '../../src/components/FotoPartida';
 import GraficaPartida from '../../src/components/GraficaPartida';
@@ -26,6 +27,9 @@ export default function DetallePartida() {
   if (!partida) return null;
 
   const elegido = partida.participantes.find((participante) => participante.id === corrigiendo);
+  const categorias = buscarJuego(partida.juego_id)?.categorias ?? [];
+  // Sin ninguna jugada categorizada (Catan, partidas antiguas) no hay desglose.
+  const hayDesglose = categorias.length > 0 && partida.jugadas.some((jugada) => jugada.categoria);
 
   const guardarCorreccion = async (puntos, categoria) => {
     await corregir(corrigiendo, puntos, categoria);
@@ -73,6 +77,13 @@ export default function DetallePartida() {
           />
         ))}
         <Text style={styles.detalle}>Toca un jugador para corregir sus puntos.</Text>
+        {hayDesglose && (
+          <DesgloseCategorias
+            participantes={partida.participantes}
+            jugadas={partida.jugadas}
+            categorias={categorias}
+          />
+        )}
         {partida.jugadas.length > 0 && (
           <GraficaPartida participantes={partida.participantes} jugadas={partida.jugadas} />
         )}
@@ -80,7 +91,7 @@ export default function DetallePartida() {
       {elegido && (
         <PanelPuntuar
           participante={elegido}
-          categorias={buscarJuego(partida.juego_id)?.categorias}
+          categorias={categorias}
           onAnotar={guardarCorreccion}
           onCerrar={() => setCorrigiendo(null)}
         />
