@@ -29,7 +29,7 @@ export default function TarjetaJuego({ juego, partidas = 0 }) {
 
 const styles = StyleSheet.create({
   tarjeta: {
-    flex: 1,
+    width: '48.5%',
     minHeight: 196,
     gap: 8,
     padding: 14,

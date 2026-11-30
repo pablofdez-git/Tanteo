@@ -1,8 +1,12 @@
+import { SQL_JUEGOS_CON_PARTIDAS } from './misJuegos';
+
 // Convierte la base de datos en un objeto para la copia, y al revés.
 
 const VERSION_COPIA = 1;
 // El orden importa: primero lo que otras tablas referencian.
-const TABLAS = ['jugadores', 'partidas', 'partida_jugadores', 'jugadas'];
+const TABLAS = ['jugadores', 'partidas', 'partida_jugadores', 'jugadas', 'mis_juegos'];
+// Tablas que no existen en las copias antiguas.
+const OPCIONALES = ['mis_juegos'];
 
 export async function exportarDatos(db) {
   const tablas = {};
@@ -24,7 +28,7 @@ export async function importarDatos(db, copia) {
       const info = await db.getAllAsync(`PRAGMA table_info(${tabla})`);
       const existentes = info.map((columna) => columna.name);
 
-      for (const fila of copia.tablas[tabla]) {
+      for (const fila of copia.tablas[tabla] ?? []) {
         const columnas = existentes.filter((columna) => columna in fila);
         const cambios = columnas
           .filter((columna) => columna !== 'id')
@@ -39,11 +43,18 @@ export async function importarDatos(db, copia) {
         );
       }
     }
+    // Copia antigua: los juegos del inicio se deducen de sus partidas.
+    if (!copia.tablas.mis_juegos) await db.execAsync(SQL_JUEGOS_CON_PARTIDAS);
   });
 }
 
 export function validarCopia(copia) {
-  if (copia?.app !== 'tanteo' || !TABLAS.every((tabla) => Array.isArray(copia.tablas?.[tabla]))) {
+  const completa = TABLAS.every(
+    (tabla) =>
+      Array.isArray(copia?.tablas?.[tabla]) ||
+      (OPCIONALES.includes(tabla) && copia?.tablas?.[tabla] === undefined)
+  );
+  if (copia?.app !== 'tanteo' || !completa) {
     throw new Error('Esa carpeta no contiene una copia de Tanteo.');
   }
   if (copia.version > VERSION_COPIA) {

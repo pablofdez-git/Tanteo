@@ -4,13 +4,13 @@ import { Pressable, StyleSheet } from 'react-native';
 
 import { colors } from '../theme';
 
-// Botón redondo de la cabecera que lleva a otra pantalla.
-export default function BotonCabecera({ icono, etiqueta, ruta }) {
+// Botón redondo de la cabecera: lleva a "ruta" o, si no tiene, ejecuta "onPress".
+export default function BotonCabecera({ icono, etiqueta, ruta, onPress }) {
   const router = useRouter();
 
   return (
     <Pressable
-      onPress={() => router.push(ruta)}
+      onPress={ruta ? () => router.push(ruta) : onPress}
       accessibilityRole="button"
       accessibilityLabel={etiqueta}
       style={({ pressed }) => [styles.boton, pressed && styles.pulsado]}

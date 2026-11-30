@@ -1,3 +1,5 @@
+import { SQL_JUEGOS_CON_PARTIDAS } from './misJuegos';
+
 // Prepara las tablas al abrir la app.
 // user_version guarda en qué versión está la base de datos del móvil: así,
 // al añadir tablas más adelante, no se pierden los datos que ya haya.
@@ -79,6 +81,20 @@ export async function iniciarBaseDatos(db) {
     await db.execAsync(`
       ALTER TABLE jugadas ADD COLUMN tiempo_juego INTEGER;
       PRAGMA user_version = 4;
+    `);
+  }
+
+  if (version < 5) {
+    // Juegos del inicio. Quien ya tuviera partidas conserva esos juegos.
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS mis_juegos (
+        id TEXT PRIMARY KEY NOT NULL,
+        creado_en INTEGER NOT NULL,
+        actualizado_en INTEGER NOT NULL,
+        borrado_en INTEGER
+      );
+      ${SQL_JUEGOS_CON_PARTIDAS}
+      PRAGMA user_version = 5;
     `);
   }
 }

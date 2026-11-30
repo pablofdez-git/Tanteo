@@ -129,7 +129,7 @@ No regeneres ni modifiques estos PNG. En Expo Go se sigue viendo el icono de Exp
 
 ## Pantallas
 
-1. **Mis juegos** (inicio): tarjetas de los juegos, banner de "partida en curso" si hay una sin terminar, acceso a Jugadores y Ajustes.
+1. **Mis juegos** (inicio): empieza vacío. El botón "Añadir juego" (bajo las tarjetas) y el "+" de la cabecera abren la lista de juegos disponibles (los de `src/games/`) y cada persona marca los que tiene; solo esos aparecen como tarjetas. Desmarcar un juego lo oculta sin borrar sus partidas. Además: banner de "partida en curso" si hay una sin terminar (aunque su juego se haya quitado) y acceso a Jugadores y Ajustes.
 2. **Partidas** (por juego): lista de partidas con miniatura de la foto, fecha, duración, ganador con su color, puntos del resto y expansiones usadas. Filtro por jugador.
 3. **Detalle de partida**: foto grande, ranking con los puntos desglosados por categoría, gráfica de cómo evolucionó la partida, editar y borrar.
 4. **Nueva partida**: elegir jugadores guardados (chips con su color, en orden de turno), elegir expansiones del juego, botón "Repetir última partida", botón "Empezar".
@@ -185,6 +185,7 @@ Carcassonne: modo `acumulativo`, categorías Ciudad, Camino, Monasterio, Granja 
 ## Modelo de datos (orientativo)
 
 - `jugadores`: id, nombre, color, avatar.
+- `mis_juegos`: id (el del juego). Los juegos añadidos al inicio. Los que ya tenían partidas al actualizar se añaden solos.
 - `partidas`: id, juegoId, expansiones[], fechaInicio, duracion, fotoUri, estado (`en_curso` | `terminada`), notas.
 - `partida_jugadores`: partidaId, jugadorId, orden, total, posicion, ganador.
 - `jugadas`: id, partidaId, jugadorId, categoria, puntos, momento (marca de tiempo). Cada anotación se guarda por separado: de aquí salen el registro, el deshacer, el desglose por categoría y la gráfica.
@@ -206,7 +207,8 @@ La partida en curso se guarda continuamente para no perderla si se cierra la app
 - Estadísticas básicas.
 
 **Fase 3 — Juegos**
-- `src/games/` con la configuración de Carcassonne y después Catan.
+- `src/games/` con la configuración de Carcassonne y después Catan. Carcassonne está TERMINADO (categorías, expansiones de las dos ediciones y mini expansiones); Catan está pendiente.
+- Elegir qué juegos aparecen en Mis juegos.
 - Las pantallas leen la configuración: categorías, expansiones, modo de puntuación.
 - Pantalla para añadir juegos propios desde la app.
 
