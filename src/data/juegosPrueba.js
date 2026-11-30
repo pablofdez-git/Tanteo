@@ -1,20 +1,21 @@
 // Juegos falsos para probar la navegación.
 // En la fase 3 se sustituyen por la configuración de src/games/.
+// "icono" es 'meeple' o un nombre de MaterialCommunityIcons.
 export const juegosPrueba = [
   {
     id: 'carcassonne',
     nombre: 'Carcassonne',
-    inicial: 'C',
+    icono: 'meeple',
     color: '#E8A33D',
-    colorInicial: '#1A1206',
+    colorIcono: '#1A1206',
     modo: 'Acumulativo',
   },
   {
     id: 'catan',
     nombre: 'Catan',
-    inicial: 'Ca',
+    icono: 'hexagon',
     color: '#C0502E',
-    colorInicial: '#FFF4EE',
+    colorIcono: '#FFF4EE',
     modo: 'Objetivo 10 PV',
   },
 ];

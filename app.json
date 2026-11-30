@@ -30,7 +30,8 @@
           "backgroundColor": "#121318"
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-sqlite"
     ]
   }
 }

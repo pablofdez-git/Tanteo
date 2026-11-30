@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../theme';
+import IconoJuego from './IconoJuego';
 
 // Tarjeta de un juego en la pantalla de inicio.
 export default function TarjetaJuego({ juego }) {
@@ -14,9 +15,7 @@ export default function TarjetaJuego({ juego }) {
       style={({ pressed }) => [styles.tarjeta, pressed && styles.pulsada]}
     >
       <View style={[styles.icono, { backgroundColor: juego.color }]}>
-        <Text style={[styles.inicial, { color: juego.colorInicial }]}>
-          {juego.inicial}
-        </Text>
+        <IconoJuego nombre={juego.icono} size={30} color={juego.colorIcono} />
       </View>
       <Text style={styles.nombre}>{juego.nombre}</Text>
       <Text style={styles.modo}>{juego.modo}</Text>
@@ -44,7 +43,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  inicial: { fontSize: 22, fontWeight: 'bold' },
   nombre: { color: colors.text, fontSize: 18, fontWeight: '600' },
   modo: {
     alignSelf: 'flex-start',
