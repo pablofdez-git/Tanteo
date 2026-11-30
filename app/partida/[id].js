@@ -14,6 +14,7 @@ import { usePartida } from '../../src/data/usePartida';
 import { clasificar } from '../../src/lib/clasificacion';
 import { formatearTiempo } from '../../src/lib/cronometro';
 import { formatearFecha, formatearHora } from '../../src/lib/fechas';
+import { categoriasDePartida } from '../../src/lib/juegos';
 import { colors } from '../../src/theme';
 
 // Detalle de una partida guardada.
@@ -27,7 +28,7 @@ export default function DetallePartida() {
   if (!partida) return null;
 
   const elegido = partida.participantes.find((participante) => participante.id === corrigiendo);
-  const categorias = buscarJuego(partida.juego_id)?.categorias ?? [];
+  const categorias = categoriasDePartida(buscarJuego(partida.juego_id), partida.expansiones);
   // Sin ninguna jugada categorizada (Catan, partidas antiguas) no hay desglose.
   const hayDesglose = categorias.length > 0 && partida.jugadas.some((jugada) => jugada.categoria);
 

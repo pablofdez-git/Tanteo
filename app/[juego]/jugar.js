@@ -5,10 +5,12 @@ import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import BotonPrincipal from '../../src/components/BotonPrincipal';
 import BotonTexto from '../../src/components/BotonTexto';
 import ChipJugador from '../../src/components/ChipJugador';
+import ElegirExpansiones from '../../src/components/ElegirExpansiones';
 import { useJuegoActual } from '../../src/data/juegoActual';
 import { useHistorial } from '../../src/data/useHistorial';
 import { useJugadores } from '../../src/data/useJugadores';
 import { usePartidaEnCurso } from '../../src/data/usePartidaEnCurso';
+import { buscarJuego } from '../../src/games';
 import { alternarEnLista } from '../../src/lib/alternarEnLista';
 import { colors } from '../../src/theme';
 
@@ -20,6 +22,8 @@ export default function Jugar() {
   const { partida, crear, descartar } = usePartidaEnCurso();
   const empezando = useRef(false);
   const [elegidos, setElegidos] = useState([]); // ids, en orden de turno
+  const [expansiones, setExpansiones] = useState([]); // ids
+  const disponibles = buscarJuego(juego)?.expansiones ?? [];
 
   // Descarta los que se hayan eliminado después de elegirlos.
   const turnos = elegidos.filter((id) => jugadores.some((jugador) => jugador.id === id));
@@ -35,7 +39,7 @@ export default function Jugar() {
   const irAPartida = () => router.push('/partida/en-curso');
 
   const crearEIr = async () => {
-    await crear({ juegoId: juego, jugadorIds: turnos });
+    await crear({ juegoId: juego, jugadorIds: turnos, expansiones });
     setElegidos([]);
     irAPartida();
   };
@@ -81,6 +85,13 @@ export default function Jugar() {
             />
           ))}
         </View>
+        {disponibles.length > 0 && (
+          <ElegirExpansiones
+            expansiones={disponibles}
+            elegidas={expansiones}
+            onCambiar={setExpansiones}
+          />
+        )}
         {ultima && <BotonTexto texto="Repetir última partida" onPress={repetirUltima} />}
         <BotonTexto texto="Gestionar jugadores" onPress={() => router.push('/jugadores')} />
       </ScrollView>

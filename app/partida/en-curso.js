@@ -11,6 +11,7 @@ import RegistroJugadas from '../../src/components/RegistroJugadas';
 import TarjetaParticipante from '../../src/components/TarjetaParticipante';
 import { buscarJuego } from '../../src/games';
 import { usePartidaEnCurso } from '../../src/data/usePartidaEnCurso';
+import { categoriasDePartida } from '../../src/lib/juegos';
 import { textoPosicion } from '../../src/lib/posiciones';
 import { colors } from '../../src/theme';
 
@@ -28,7 +29,7 @@ export default function EnCurso() {
   const elegido = partida.participantes.find((participante) => participante.id === puntuando);
 
   const juego = buscarJuego(partida.juego_id);
-  const categorias = juego?.categorias ?? [];
+  const categorias = categoriasDePartida(juego, partida.expansiones);
 
   const guardarPuntos = async (puntos, categoria) => {
     await anotar({ jugadorId: puntuando, puntos, categoria });

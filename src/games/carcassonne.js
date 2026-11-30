@@ -1,8 +1,11 @@
 // Configuración de Carcassonne. "icono" es 'meeple' o un nombre de
 // MaterialCommunityIcons. El id de cada categoría se guarda en las jugadas:
 // no lo cambies una vez haya partidas.
+import expansiones from './carcassonneExpansiones';
+
 export default {
   id: 'carcassonne',
+  expansiones,
   nombre: 'Carcassonne',
   modo: 'acumulativo',
   gana: 'mas',

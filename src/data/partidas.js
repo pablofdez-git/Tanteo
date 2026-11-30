@@ -5,7 +5,7 @@ import { tiempoJugado } from '../lib/cronometro';
 
 // Consultas de partidas. Solo puede haber una en curso a la vez.
 
-export async function crearPartida(db, { juegoId, jugadorIds }) {
+export async function crearPartida(db, { juegoId, jugadorIds, expansiones = [] }) {
   const partidaId = randomUUID();
   const ahora = Date.now();
 
@@ -13,9 +13,9 @@ export async function crearPartida(db, { juegoId, jugadorIds }) {
   await db.withTransactionAsync(async () => {
     await db.runAsync(
       `INSERT INTO partidas
-         (id, juego_id, fecha_inicio, reanudada_en, creado_en, actualizado_en)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [partidaId, juegoId, ahora, ahora, ahora, ahora]
+         (id, juego_id, expansiones, fecha_inicio, reanudada_en, creado_en, actualizado_en)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [partidaId, juegoId, JSON.stringify(expansiones), ahora, ahora, ahora, ahora]
     );
 
     for (const [indice, jugadorId] of jugadorIds.entries()) {
@@ -34,7 +34,7 @@ export async function crearPartida(db, { juegoId, jugadorIds }) {
 // Devuelve la partida sin terminar con sus participantes, o null si no hay.
 export async function obtenerPartidaEnCurso(db) {
   const partida = await db.getFirstAsync(
-    `SELECT id, juego_id, duracion, reanudada_en FROM partidas
+    `SELECT id, juego_id, expansiones, duracion, reanudada_en FROM partidas
      WHERE estado = 'en_curso' AND borrado_en IS NULL
      ORDER BY creado_en DESC`
   );
@@ -43,13 +43,13 @@ export async function obtenerPartidaEnCurso(db) {
   const participantes = await listarParticipantes(db, partida.id);
   const jugadas = await listarJugadas(db, partida.id);
 
-  return { ...partida, participantes, jugadas };
+  return { ...partida, expansiones: JSON.parse(partida.expansiones), participantes, jugadas };
 }
 
 // Devuelve una partida concreta (también terminada), o null si no existe.
 export async function obtenerPartida(db, id) {
   const partida = await db.getFirstAsync(
-    `SELECT id, juego_id, fecha_inicio, duracion, foto_uri FROM partidas
+    `SELECT id, juego_id, expansiones, fecha_inicio, duracion, foto_uri FROM partidas
      WHERE id = ? AND borrado_en IS NULL`,
     [id]
   );
@@ -58,7 +58,7 @@ export async function obtenerPartida(db, id) {
   const participantes = await listarParticipantes(db, id);
   const jugadas = await listarJugadas(db, id);
 
-  return { ...partida, participantes, jugadas };
+  return { ...partida, expansiones: JSON.parse(partida.expansiones), participantes, jugadas };
 }
 
 // Partidas terminadas de un juego, de la más reciente a la más antigua.
