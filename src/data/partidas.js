@@ -117,35 +117,50 @@ function listarJugadas(db, partidaId) {
 }
 
 // Guarda la anotación y actualiza el total del jugador a la vez.
-export function anotarJugada(db, { partidaId, jugadorId, puntos }) {
-  const ahora = Date.now();
+export function anotarJugada(db, jugada) {
+  return db.withTransactionAsync(() => insertarJugada(db, jugada));
+}
 
+// Corrige los puntos de una partida terminada: es una anotación más, y después
+// se recalculan las posiciones y quién ganó.
+export function corregirPuntos(db, jugada) {
   return db.withTransactionAsync(async () => {
-    const partida = await db.getFirstAsync(
-      'SELECT duracion, reanudada_en FROM partidas WHERE id = ?',
-      [partidaId]
-    );
-    await db.runAsync(
-      `INSERT INTO jugadas
-         (id, partida_id, jugador_id, puntos, momento, tiempo_juego, creado_en, actualizado_en)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        randomUUID(),
-        partidaId,
-        jugadorId,
-        puntos,
-        ahora,
-        tiempoJugado(partida, ahora),
-        ahora,
-        ahora,
-      ]
-    );
-    await db.runAsync(
-      `UPDATE partida_jugadores SET total = total + ?, actualizado_en = ?
-       WHERE partida_id = ? AND jugador_id = ?`,
-      [puntos, ahora, partidaId, jugadorId]
-    );
+    await insertarJugada(db, jugada);
+    await guardarClasificacion(db, jugada.partidaId);
   });
+}
+
+// Debe llamarse dentro de una transacción.
+async function insertarJugada(db, { partidaId, jugadorId, puntos }) {
+  const ahora = Date.now();
+  const partida = await db.getFirstAsync(
+    'SELECT duracion, reanudada_en FROM partidas WHERE id = ?',
+    [partidaId]
+  );
+  await db.runAsync(
+    `INSERT INTO jugadas
+       (id, partida_id, jugador_id, puntos, momento, tiempo_juego, creado_en, actualizado_en)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [randomUUID(), partidaId, jugadorId, puntos, ahora, tiempoJugado(partida, ahora), ahora, ahora]
+  );
+  await db.runAsync(
+    `UPDATE partida_jugadores SET total = total + ?, actualizado_en = ?
+     WHERE partida_id = ? AND jugador_id = ?`,
+    [puntos, ahora, partidaId, jugadorId]
+  );
+}
+
+async function guardarClasificacion(db, partidaId) {
+  const ahora = Date.now();
+  const participantes = await listarParticipantes(db, partidaId);
+
+  for (const { id, posicion, ganador } of clasificar(participantes)) {
+    await db.runAsync(
+      `UPDATE partida_jugadores SET posicion = ?, ganador = ?, actualizado_en = ?
+       WHERE partida_id = ? AND jugador_id = ?`,
+      [posicion, ganador ? 1 : 0, ahora, partidaId, id]
+    );
+  }
 }
 
 // Anula la última jugada (la marca como borrada) y corrige el total.
@@ -180,15 +195,7 @@ export function finalizarPartida(db, partidaId) {
 
   return db.withTransactionAsync(async () => {
     await pausarPartida(db, partidaId);
-    const participantes = await listarParticipantes(db, partidaId);
-
-    for (const { id, posicion, ganador } of clasificar(participantes)) {
-      await db.runAsync(
-        `UPDATE partida_jugadores SET posicion = ?, ganador = ?, actualizado_en = ?
-         WHERE partida_id = ? AND jugador_id = ?`,
-        [posicion, ganador ? 1 : 0, ahora, partidaId, id]
-      );
-    }
+    await guardarClasificacion(db, partidaId);
 
     await db.runAsync(
       "UPDATE partidas SET estado = 'terminada', actualizado_en = ? WHERE id = ?",

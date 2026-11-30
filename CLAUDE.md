@@ -199,7 +199,7 @@ La partida en curso se guarda continuamente para no perderla si se cierra la app
 - Navegación completa con pantallas vacías: Mis juegos (con 2 juegos de prueba falsos), Jugadores, Ajustes y, dentro de `[juego]`, las pestañas Partidas / Jugar / Estadísticas con su icono.
 - Criterio de terminado: se puede navegar por todas las pantallas en Expo Go.
 
-**Fase 2 — Funcionalidad general (aún sin lógica de juegos concreta) (ACTUAL)**
+**Fase 2 — Funcionalidad general (aún sin lógica de juegos concreta) (TERMINADA)**
 - Jugadores: crear, editar, borrar, elegir color.
 - Nueva partida → Partida en curso (cronómetro, sumar/restar puntos con teclado, registro, deshacer) → Resumen (foto con la cámara) → guardar.
 - Historial de partidas y detalle.

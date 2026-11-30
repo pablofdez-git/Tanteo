@@ -2,7 +2,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 
 import { borrarFoto, guardarFoto } from './fotos';
-import { cambiarFoto, descartarPartida, obtenerPartida } from './partidas';
+import { cambiarFoto, corregirPuntos, descartarPartida, obtenerPartida } from './partidas';
 
 // Una partida guardada. "partida" es undefined mientras carga y null si no existe.
 export function usePartida(id) {
@@ -27,5 +27,10 @@ export function usePartida(id) {
     await recargar();
   };
 
-  return { partida, ponerFoto, borrar: () => descartarPartida(db, id) };
+  const corregir = async (jugadorId, puntos) => {
+    await corregirPuntos(db, { partidaId: id, jugadorId, puntos });
+    await recargar();
+  };
+
+  return { partida, ponerFoto, corregir, borrar: () => descartarPartida(db, id) };
 }

@@ -1,4 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -6,6 +7,7 @@ import BotonBorrar from '../../src/components/BotonBorrar';
 import FilaClasificacion from '../../src/components/FilaClasificacion';
 import FotoPartida from '../../src/components/FotoPartida';
 import GraficaPartida from '../../src/components/GraficaPartida';
+import PanelPuntuar from '../../src/components/PanelPuntuar';
 import { buscarJuego } from '../../src/data/buscarJuego';
 import { usePartida } from '../../src/data/usePartida';
 import { clasificar } from '../../src/lib/clasificacion';
@@ -16,11 +18,19 @@ import { colors } from '../../src/theme';
 // Detalle de una partida guardada.
 export default function DetallePartida() {
   const { id } = useLocalSearchParams();
-  const { partida, borrar, ponerFoto } = usePartida(id);
+  const { partida, borrar, ponerFoto, corregir } = usePartida(id);
+  const [corrigiendo, setCorrigiendo] = useState(null); // id del jugador
   const router = useRouter();
   const margenes = useSafeAreaInsets();
 
   if (!partida) return null;
+
+  const elegido = partida.participantes.find((participante) => participante.id === corrigiendo);
+
+  const guardarCorreccion = async (puntos) => {
+    await corregir(corrigiendo, puntos);
+    setCorrigiendo(null);
+  };
 
   const confirmarBorrar = () => {
     Alert.alert('Borrar partida', 'Dejará de aparecer en el historial. ¿Seguro?', [
@@ -56,12 +66,24 @@ export default function DetallePartida() {
         </Text>
         <FotoPartida foto={partida.foto_uri} onCambiar={ponerFoto} />
         {clasificar(partida.participantes).map((participante) => (
-          <FilaClasificacion key={participante.id} participante={participante} />
+          <FilaClasificacion
+            key={participante.id}
+            participante={participante}
+            onPress={() => setCorrigiendo(participante.id)}
+          />
         ))}
+        <Text style={styles.detalle}>Toca un jugador para corregir sus puntos.</Text>
         {partida.jugadas.length > 0 && (
           <GraficaPartida participantes={partida.participantes} jugadas={partida.jugadas} />
         )}
       </ScrollView>
+      {elegido && (
+        <PanelPuntuar
+          participante={elegido}
+          onAnotar={guardarCorreccion}
+          onCerrar={() => setCorrigiendo(null)}
+        />
+      )}
     </>
   );
 }

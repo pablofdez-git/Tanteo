@@ -6,6 +6,7 @@ import BotonPrincipal from '../../src/components/BotonPrincipal';
 import BotonTexto from '../../src/components/BotonTexto';
 import ChipJugador from '../../src/components/ChipJugador';
 import { useJuegoActual } from '../../src/data/juegoActual';
+import { useHistorial } from '../../src/data/useHistorial';
 import { useJugadores } from '../../src/data/useJugadores';
 import { usePartidaEnCurso } from '../../src/data/usePartidaEnCurso';
 import { alternarEnLista } from '../../src/lib/alternarEnLista';
@@ -22,6 +23,14 @@ export default function Jugar() {
 
   // Descarta los que se hayan eliminado después de elegirlos.
   const turnos = elegidos.filter((id) => jugadores.some((jugador) => jugador.id === id));
+
+  // La primera del historial es la más reciente de este juego.
+  const ultima = useHistorial(juego)?.[0];
+
+  // Marca los mismos jugadores en su orden; se confirma con "Empezar".
+  const repetirUltima = () => {
+    setElegidos(ultima.participantes.map((participante) => participante.id));
+  };
 
   const irAPartida = () => router.push('/partida/en-curso');
 
@@ -72,6 +81,7 @@ export default function Jugar() {
             />
           ))}
         </View>
+        {ultima && <BotonTexto texto="Repetir última partida" onPress={repetirUltima} />}
         <BotonTexto texto="Gestionar jugadores" onPress={() => router.push('/jugadores')} />
       </ScrollView>
       <BotonPrincipal texto="Empezar" onPress={empezar} desactivado={turnos.length < 2} />
