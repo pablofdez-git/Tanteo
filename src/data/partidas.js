@@ -49,7 +49,7 @@ export async function obtenerPartidaEnCurso(db) {
 // Devuelve una partida concreta (también terminada), o null si no existe.
 export async function obtenerPartida(db, id) {
   const partida = await db.getFirstAsync(
-    `SELECT id, juego_id, fecha_inicio, duracion FROM partidas
+    `SELECT id, juego_id, fecha_inicio, duracion, foto_uri FROM partidas
      WHERE id = ? AND borrado_en IS NULL`,
     [id]
   );
@@ -64,7 +64,7 @@ export async function obtenerPartida(db, id) {
 // Partidas terminadas de un juego, de la más reciente a la más antigua.
 export async function listarPartidasTerminadas(db, juegoId) {
   const partidas = await db.getAllAsync(
-    `SELECT id, juego_id, fecha_inicio, duracion FROM partidas
+    `SELECT id, juego_id, fecha_inicio, duracion, foto_uri FROM partidas
      WHERE juego_id = ? AND estado = 'terminada' AND borrado_en IS NULL
      ORDER BY fecha_inicio DESC`,
     [juegoId]
@@ -214,6 +214,15 @@ export function reanudarPartida(db, id) {
      WHERE id = ? AND reanudada_en IS NULL`,
     [ahora, ahora, id]
   );
+}
+
+// "foto" es el nombre del archivo, o null para quitarla.
+export function cambiarFoto(db, id, foto) {
+  return db.runAsync('UPDATE partidas SET foto_uri = ?, actualizado_en = ? WHERE id = ?', [
+    foto,
+    Date.now(),
+    id,
+  ]);
 }
 
 // Sirve para descartar la partida en curso y para borrar una del historial.

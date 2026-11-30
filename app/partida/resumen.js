@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BotonPrincipal from '../../src/components/BotonPrincipal';
 import FilaClasificacion from '../../src/components/FilaClasificacion';
+import FotoPartida from '../../src/components/FotoPartida';
 import { buscarJuego } from '../../src/data/buscarJuego';
 import { usePartida } from '../../src/data/usePartida';
 import { clasificar } from '../../src/lib/clasificacion';
@@ -13,7 +14,7 @@ import { colors } from '../../src/theme';
 // Resultado de la partida recién terminada.
 export default function Resumen() {
   const { id } = useLocalSearchParams();
-  const { partida } = usePartida(id);
+  const { partida, ponerFoto } = usePartida(id);
   const router = useRouter();
   const margenes = useSafeAreaInsets();
 
@@ -30,6 +31,7 @@ export default function Resumen() {
       {clasificar(partida.participantes).map((participante) => (
         <FilaClasificacion key={participante.id} participante={participante} />
       ))}
+      <FotoPartida foto={partida.foto_uri} onCambiar={ponerFoto} />
       <BotonPrincipal texto="Volver al inicio" onPress={() => router.dismissAll()} />
     </ScrollView>
   );

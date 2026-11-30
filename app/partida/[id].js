@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BotonBorrar from '../../src/components/BotonBorrar';
 import FilaClasificacion from '../../src/components/FilaClasificacion';
+import FotoPartida from '../../src/components/FotoPartida';
 import GraficaPartida from '../../src/components/GraficaPartida';
 import { buscarJuego } from '../../src/data/buscarJuego';
 import { usePartida } from '../../src/data/usePartida';
@@ -15,7 +16,7 @@ import { colors } from '../../src/theme';
 // Detalle de una partida guardada.
 export default function DetallePartida() {
   const { id } = useLocalSearchParams();
-  const { partida, borrar } = usePartida(id);
+  const { partida, borrar, ponerFoto } = usePartida(id);
   const router = useRouter();
   const margenes = useSafeAreaInsets();
 
@@ -53,6 +54,7 @@ export default function DetallePartida() {
           {buscarJuego(partida.juego_id)?.nombre} · {formatearHora(partida.fecha_inicio)} ·
           Duración {formatearTiempo(partida.duracion)}
         </Text>
+        <FotoPartida foto={partida.foto_uri} onCambiar={ponerFoto} />
         {clasificar(partida.participantes).map((participante) => (
           <FilaClasificacion key={participante.id} participante={participante} />
         ))}
