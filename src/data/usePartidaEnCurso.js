@@ -1,0 +1,41 @@
+import { useFocusEffect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useState } from 'react';
+
+import {
+  crearPartida,
+  descartarPartida,
+  obtenerPartidaEnCurso,
+  pausarPartida,
+  reanudarPartida,
+} from './partidas';
+
+// "partida" es undefined mientras carga y null si no hay ninguna en curso.
+export function usePartidaEnCurso() {
+  const db = useSQLiteContext();
+  const [partida, setPartida] = useState(undefined);
+
+  const recargar = useCallback(async () => {
+    setPartida(await obtenerPartidaEnCurso(db));
+  }, [db]);
+
+  useFocusEffect(
+    useCallback(() => {
+      recargar();
+    }, [recargar])
+  );
+
+  // Ejecuta una acción sobre la base de datos y vuelve a leer la partida.
+  const ejecutar = async (accion, dato) => {
+    await accion(db, dato);
+    await recargar();
+  };
+
+  return {
+    partida,
+    crear: (datos) => ejecutar(crearPartida, datos),
+    pausar: () => ejecutar(pausarPartida, partida.id),
+    reanudar: () => ejecutar(reanudarPartida, partida.id),
+    descartar: () => ejecutar(descartarPartida, partida.id),
+  };
+}

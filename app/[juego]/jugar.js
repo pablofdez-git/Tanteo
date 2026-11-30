@@ -1,29 +1,60 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useRef, useState } from 'react';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import BotonPrincipal from '../../src/components/BotonPrincipal';
 import BotonTexto from '../../src/components/BotonTexto';
 import ChipJugador from '../../src/components/ChipJugador';
+import { useJuegoActual } from '../../src/data/juegoActual';
 import { useJugadores } from '../../src/data/useJugadores';
+import { usePartidaEnCurso } from '../../src/data/usePartidaEnCurso';
 import { alternarEnLista } from '../../src/lib/alternarEnLista';
 import { colors } from '../../src/theme';
 
 // Nueva partida: se eligen los jugadores en orden de turno.
 export default function Jugar() {
-  const { juego } = useLocalSearchParams();
+  const juego = useJuegoActual();
   const router = useRouter();
   const { jugadores } = useJugadores();
+  const { partida, crear, descartar } = usePartidaEnCurso();
+  const empezando = useRef(false);
   const [elegidos, setElegidos] = useState([]); // ids, en orden de turno
 
   // Descarta los que se hayan eliminado después de elegirlos.
   const turnos = elegidos.filter((id) => jugadores.some((jugador) => jugador.id === id));
 
-  const empezar = () => {
-    router.push({
-      pathname: '/partida/en-curso',
-      params: { juego, jugadores: turnos.join(',') },
-    });
+  const irAPartida = () => router.push('/partida/en-curso');
+
+  const crearEIr = async () => {
+    await crear({ juegoId: juego, jugadorIds: turnos });
+    setElegidos([]);
+    irAPartida();
+  };
+
+  const empezar = async () => {
+    // undefined = todavía no se sabe si hay otra partida; evita crear dos.
+    if (partida === undefined || empezando.current) return;
+
+    if (partida) {
+      Alert.alert('Ya hay una partida en curso', 'Solo puede haber una a la vez.', [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Volver a ella', onPress: irAPartida },
+        {
+          text: 'Descartarla y empezar',
+          style: 'destructive',
+          onPress: async () => {
+            await descartar();
+            await crearEIr();
+          },
+        },
+      ]);
+      return;
+    }
+
+    // Evita dos partidas si se pulsa "Empezar" dos veces seguidas.
+    empezando.current = true;
+    await crearEIr();
+    empezando.current = false;
   };
 
   return (

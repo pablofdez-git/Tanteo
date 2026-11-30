@@ -3,6 +3,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 
 import { buscarJuego } from '../../src/data/buscarJuego';
+import { JuegoActual } from '../../src/data/juegoActual';
 import { colors } from '../../src/theme';
 
 // Pestañas del juego elegido. El id llega en la ruta: /carcassonne, /catan…
@@ -11,7 +12,7 @@ export default function JuegoLayout() {
   const datos = buscarJuego(juego);
 
   return (
-    <>
+    <JuegoActual.Provider value={juego}>
       {/* Pone el nombre del juego en la cabecera del Stack principal */}
       <Stack.Screen options={{ title: datos?.nombre ?? 'Juego' }} />
       <Tabs
@@ -55,6 +56,6 @@ export default function JuegoLayout() {
           }}
         />
       </Tabs>
-    </>
+    </JuegoActual.Provider>
   );
 }

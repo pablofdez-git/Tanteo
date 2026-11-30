@@ -1,21 +1,33 @@
-import { ScrollView, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
+import BannerPartida from '../src/components/BannerPartida';
 import TarjetaJuego from '../src/components/TarjetaJuego';
 import { juegosPrueba } from '../src/data/juegosPrueba';
+import { usePartidaEnCurso } from '../src/data/usePartidaEnCurso';
 import { colors } from '../src/theme';
 
 // Pantalla de inicio: Mis juegos.
 export default function MisJuegos() {
+  const { partida } = usePartidaEnCurso();
+  const router = useRouter();
+
   return (
-    <ScrollView style={styles.pantalla} contentContainerStyle={styles.rejilla}>
-      {juegosPrueba.map((juego) => (
-        <TarjetaJuego key={juego.id} juego={juego} />
-      ))}
+    <ScrollView style={styles.pantalla} contentContainerStyle={styles.contenido}>
+      {partida && (
+        <BannerPartida partida={partida} onPress={() => router.push('/partida/en-curso')} />
+      )}
+      <View style={styles.rejilla}>
+        {juegosPrueba.map((juego) => (
+          <TarjetaJuego key={juego.id} juego={juego} />
+        ))}
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   pantalla: { backgroundColor: colors.bg },
-  rejilla: { flexDirection: 'row', gap: 10, padding: 20 },
+  contenido: { gap: 14, padding: 20 },
+  rejilla: { flexDirection: 'row', gap: 10 },
 });

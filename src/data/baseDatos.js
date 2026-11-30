@@ -20,4 +20,38 @@ export async function iniciarBaseDatos(db) {
       PRAGMA user_version = 1;
     `);
   }
+
+  if (version < 2) {
+    // El cronómetro se guarda como tiempo acumulado (duracion) más el momento
+    // desde el que está corriendo (reanudada_en, vacío si está en pausa).
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS partidas (
+        id TEXT PRIMARY KEY NOT NULL,
+        juego_id TEXT NOT NULL,
+        expansiones TEXT NOT NULL DEFAULT '[]',
+        fecha_inicio INTEGER NOT NULL,
+        duracion INTEGER NOT NULL DEFAULT 0,
+        reanudada_en INTEGER,
+        foto_uri TEXT,
+        estado TEXT NOT NULL DEFAULT 'en_curso',
+        notas TEXT,
+        creado_en INTEGER NOT NULL,
+        actualizado_en INTEGER NOT NULL,
+        borrado_en INTEGER
+      );
+      CREATE TABLE IF NOT EXISTS partida_jugadores (
+        id TEXT PRIMARY KEY NOT NULL,
+        partida_id TEXT NOT NULL REFERENCES partidas(id),
+        jugador_id TEXT NOT NULL REFERENCES jugadores(id),
+        orden INTEGER NOT NULL,
+        total INTEGER NOT NULL DEFAULT 0,
+        posicion INTEGER,
+        ganador INTEGER NOT NULL DEFAULT 0,
+        creado_en INTEGER NOT NULL,
+        actualizado_en INTEGER NOT NULL,
+        borrado_en INTEGER
+      );
+      PRAGMA user_version = 2;
+    `);
+  }
 }
