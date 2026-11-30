@@ -53,6 +53,22 @@ export function edicionDeElegidas(expansiones, elegidas) {
   return conEdicion?.edicion ?? null;
 }
 
+// Categorías que ya tienen puntos y desaparecerían al dejar esas expansiones.
+export function categoriasQueSePierden(juego, expansionIds, jugadas) {
+  const quedan = new Set(categoriasDePartida(juego, expansionIds).map((c) => c.id));
+  const todas = categoriasDePartida(juego, (juego?.expansiones ?? []).map((e) => e.id));
+  const usadas = new Set(jugadas.map((jugada) => jugada.categoria));
+
+  return todas.filter((c) => usadas.has(c.id) && !quedan.has(c.id)).map((c) => c.nombre);
+}
+
+// Filtra por nombre sin distinguir mayúsculas ni tildes.
+export function buscarPorNombre(lista, texto) {
+  const simple = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const buscado = simple(texto.trim());
+  return lista.filter((elemento) => simple(elemento.nombre).includes(buscado));
+}
+
 // Nombre de una categoría, o '' si la jugada no tiene.
 export function nombreCategoria(categorias, id) {
   return categorias.find((categoria) => categoria.id === id)?.nombre ?? '';

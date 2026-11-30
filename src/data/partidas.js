@@ -31,6 +31,14 @@ export async function crearPartida(db, { juegoId, jugadorIds, expansiones = [] }
   return partidaId;
 }
 
+export function cambiarExpansiones(db, id, expansiones) {
+  return db.runAsync('UPDATE partidas SET expansiones = ?, actualizado_en = ? WHERE id = ?', [
+    JSON.stringify(expansiones),
+    Date.now(),
+    id,
+  ]);
+}
+
 // Devuelve la partida sin terminar con sus participantes, o null si no hay.
 export async function obtenerPartidaEnCurso(db) {
   const partida = await db.getFirstAsync(

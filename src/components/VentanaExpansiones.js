@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
 import { Modal, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { expansionesDeEdicion } from '../lib/juegos';
+import { buscarPorNombre, expansionesDeEdicion } from '../lib/juegos';
 import { colors } from '../theme';
 import BotonPrincipal from './BotonPrincipal';
+import Buscador from './Buscador';
 import SelectorEdicion from './SelectorEdicion';
 
 // Pantalla completa para marcar las expansiones de una partida.
@@ -17,7 +19,13 @@ export default function VentanaExpansiones({
   onCerrar,
 }) {
   const margenes = useSafeAreaInsets();
+  const [busqueda, setBusqueda] = useState('');
   const { grandes, minis } = expansionesDeEdicion(expansiones, edicion);
+  // Las secciones que se quedan sin resultados no se muestran.
+  const secciones = [
+    { title: 'Grandes', data: buscarPorNombre(grandes, busqueda) },
+    { title: 'Mini expansiones y promos', data: buscarPorNombre(minis, busqueda) },
+  ].filter((seccion) => seccion.data.length > 0);
   // Los juegos sin dos ediciones no muestran el selector.
   const hayEdiciones = expansiones.some((expansion) => expansion.edicion === 'nueva');
 
@@ -31,11 +39,14 @@ export default function VentanaExpansiones({
       >
         <Text style={styles.titulo}>Expansiones</Text>
         {hayEdiciones && <SelectorEdicion edicion={edicion} onCambiar={onCambiarEdicion} />}
+        <Buscador texto={busqueda} onCambiar={setBusqueda} ayuda="Buscar expansión" />
         <SectionList
-          sections={[
-            { title: 'Grandes', data: grandes },
-            { title: 'Mini expansiones y promos', data: minis },
-          ]}
+          sections={secciones}
+          style={styles.lista}
+          // Permite marcar casillas sin tener que cerrar antes el teclado.
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          ListEmptyComponent={<Text style={styles.seccion}>Ninguna expansión coincide.</Text>}
           keyExtractor={(expansion) => expansion.id}
           stickySectionHeadersEnabled={false}
           renderSectionHeader={({ section }) => (
@@ -69,6 +80,7 @@ export default function VentanaExpansiones({
 const styles = StyleSheet.create({
   pantalla: { flex: 1, gap: 12, paddingHorizontal: 20, backgroundColor: colors.bg },
   titulo: { color: colors.text, fontSize: 22, fontWeight: 'bold' },
+  lista: { flex: 1 },
   seccion: {
     color: colors.muted,
     fontSize: 13,

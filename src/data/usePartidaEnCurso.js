@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 
 import {
   anotarJugada,
+  cambiarExpansiones,
   crearPartida,
   descartarPartida,
   deshacerUltimaJugada,
@@ -37,6 +38,11 @@ export function usePartidaEnCurso() {
   return {
     partida,
     crear: (datos) => ejecutar(crearPartida, datos),
+    // Primero se pinta y luego se guarda, para no perder toques seguidos al marcar.
+    ponerExpansiones: (expansiones) => {
+      setPartida((actual) => ({ ...actual, expansiones }));
+      return cambiarExpansiones(db, partida.id, expansiones);
+    },
     anotar: (jugada) => ejecutar(anotarJugada, { ...jugada, partidaId: partida.id }),
     pausar: () => ejecutar(pausarPartida, partida.id),
     reanudar: () => ejecutar(reanudarPartida, partida.id),

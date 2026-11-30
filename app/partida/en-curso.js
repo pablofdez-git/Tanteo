@@ -6,18 +6,27 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BotonPrincipal from '../../src/components/BotonPrincipal';
 import BotonTexto from '../../src/components/BotonTexto';
 import Cronometro from '../../src/components/Cronometro';
+import ElegirExpansiones from '../../src/components/ElegirExpansiones';
 import PanelPuntuar from '../../src/components/PanelPuntuar';
 import RegistroJugadas from '../../src/components/RegistroJugadas';
 import TarjetaParticipante from '../../src/components/TarjetaParticipante';
 import { buscarJuego } from '../../src/games';
 import { usePartidaEnCurso } from '../../src/data/usePartidaEnCurso';
-import { categoriasDePartida } from '../../src/lib/juegos';
+import { categoriasDePartida, categoriasQueSePierden } from '../../src/lib/juegos';
 import { textoPosicion } from '../../src/lib/posiciones';
 import { colors } from '../../src/theme';
 
 export default function EnCurso() {
-  const { partida, anotar, pausar, reanudar, descartar, deshacer, finalizar } =
-    usePartidaEnCurso();
+  const {
+    partida,
+    anotar,
+    pausar,
+    reanudar,
+    descartar,
+    deshacer,
+    finalizar,
+    ponerExpansiones,
+  } = usePartidaEnCurso();
   const [puntuando, setPuntuando] = useState(null); // id del jugador con el panel abierto
   const ocupado = useRef(false); // evita dos operaciones a la vez por un doble toque
   const router = useRouter();
@@ -34,6 +43,19 @@ export default function EnCurso() {
   const guardarPuntos = async (puntos, categoria) => {
     await anotar({ jugadorId: puntuando, puntos, categoria });
     setPuntuando(null);
+  };
+
+  // No se puede quitar una expansión si ya hay puntos en sus categorías.
+  const cambiarExpansiones = (expansiones) => {
+    const perdidas = categoriasQueSePierden(juego, expansiones, partida.jugadas);
+    if (perdidas.length > 0) {
+      Alert.alert(
+        'No se puede quitar',
+        `Ya hay puntos anotados en: ${perdidas.join(', ')}. Deshaz antes esas jugadas.`
+      );
+      return;
+    }
+    ponerExpansiones(expansiones);
   };
 
   const deshacerUltima = async () => {
@@ -91,6 +113,13 @@ export default function EnCurso() {
             />
           ))}
         </View>
+        {juego?.expansiones?.length > 0 && (
+          <ElegirExpansiones
+            expansiones={juego.expansiones}
+            elegidas={partida.expansiones}
+            onCambiar={cambiarExpansiones}
+          />
+        )}
         <RegistroJugadas
           jugadas={partida.jugadas}
           categorias={categorias}
