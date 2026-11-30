@@ -1,5 +1,6 @@
+import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { actualizarJugador, borrarJugador, crearJugador, listarJugadores } from './jugadores';
 
@@ -12,9 +13,12 @@ export function useJugadores() {
     setJugadores(await listarJugadores(db));
   }, [db]);
 
-  useEffect(() => {
-    recargar();
-  }, [recargar]);
+  // Se recarga cada vez que la pantalla vuelve a verse, por si hubo cambios en otra.
+  useFocusEffect(
+    useCallback(() => {
+      recargar();
+    }, [recargar])
+  );
 
   const anadir = async (datos) => {
     await crearJugador(db, datos);
