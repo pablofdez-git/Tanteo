@@ -4,6 +4,11 @@ export function tiempoJugado({ duracion, reanudada_en }, ahora) {
   return duracion + Math.max(0, ahora - reanudada_en);
 }
 
+// 2460000 -> "41 min"
+export function formatearMinutos(milisegundos) {
+  return `${Math.round(milisegundos / 60000)} min`;
+}
+
 // 3725000 -> "01:02:05"
 export function formatearTiempo(milisegundos) {
   const segundos = Math.floor(milisegundos / 1000);

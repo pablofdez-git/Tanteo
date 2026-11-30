@@ -1,0 +1,67 @@
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import BotonBorrar from '../../src/components/BotonBorrar';
+import FilaClasificacion from '../../src/components/FilaClasificacion';
+import { buscarJuego } from '../../src/data/buscarJuego';
+import { usePartida } from '../../src/data/usePartida';
+import { clasificar } from '../../src/lib/clasificacion';
+import { formatearTiempo } from '../../src/lib/cronometro';
+import { formatearFecha, formatearHora } from '../../src/lib/fechas';
+import { colors } from '../../src/theme';
+
+// Detalle de una partida guardada.
+export default function DetallePartida() {
+  const { id } = useLocalSearchParams();
+  const { partida, borrar } = usePartida(id);
+  const router = useRouter();
+  const margenes = useSafeAreaInsets();
+
+  if (!partida) return null;
+
+  const confirmarBorrar = () => {
+    Alert.alert('Borrar partida', 'Dejará de aparecer en el historial. ¿Seguro?', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Borrar',
+        style: 'destructive',
+        onPress: async () => {
+          await borrar();
+          router.back();
+        },
+      },
+    ]);
+  };
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          title: formatearFecha(partida.fecha_inicio),
+          headerRight: () => (
+            <BotonBorrar etiqueta="Borrar partida" onPress={confirmarBorrar} />
+          ),
+        }}
+      />
+      <ScrollView
+        style={styles.pantalla}
+        contentContainerStyle={[styles.contenido, { paddingBottom: margenes.bottom + 16 }]}
+      >
+        <Text style={styles.detalle}>
+          {buscarJuego(partida.juego_id)?.nombre} · {formatearHora(partida.fecha_inicio)} ·
+          Duración {formatearTiempo(partida.duracion)}
+        </Text>
+        {clasificar(partida.participantes).map((participante) => (
+          <FilaClasificacion key={participante.id} participante={participante} />
+        ))}
+      </ScrollView>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  pantalla: { backgroundColor: colors.bg },
+  contenido: { gap: 12, padding: 20 },
+  detalle: { color: colors.muted, fontSize: 15, textAlign: 'center' },
+});

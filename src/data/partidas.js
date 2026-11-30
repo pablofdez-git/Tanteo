@@ -49,12 +49,40 @@ export async function obtenerPartidaEnCurso(db) {
 // Devuelve una partida concreta (también terminada), o null si no existe.
 export async function obtenerPartida(db, id) {
   const partida = await db.getFirstAsync(
-    'SELECT id, juego_id, duracion FROM partidas WHERE id = ? AND borrado_en IS NULL',
+    `SELECT id, juego_id, fecha_inicio, duracion FROM partidas
+     WHERE id = ? AND borrado_en IS NULL`,
     [id]
   );
   if (!partida) return null;
 
   return { ...partida, participantes: await listarParticipantes(db, id) };
+}
+
+// Partidas terminadas de un juego, de la más reciente a la más antigua.
+export async function listarPartidasTerminadas(db, juegoId) {
+  const partidas = await db.getAllAsync(
+    `SELECT id, juego_id, fecha_inicio, duracion FROM partidas
+     WHERE juego_id = ? AND estado = 'terminada' AND borrado_en IS NULL
+     ORDER BY fecha_inicio DESC`,
+    [juegoId]
+  );
+
+  return Promise.all(
+    partidas.map(async (partida) => ({
+      ...partida,
+      participantes: await listarParticipantes(db, partida.id),
+    }))
+  );
+}
+
+// Número de partidas terminadas de cada juego: { carcassonne: 3, catan: 1 }
+export async function contarPartidas(db) {
+  const filas = await db.getAllAsync(
+    `SELECT juego_id, COUNT(*) AS total FROM partidas
+     WHERE estado = 'terminada' AND borrado_en IS NULL
+     GROUP BY juego_id`
+  );
+  return Object.fromEntries(filas.map((fila) => [fila.juego_id, fila.total]));
 }
 
 // No se filtran los jugadores borrados: siguen formando parte de la partida.
@@ -185,6 +213,7 @@ export function reanudarPartida(db, id) {
   );
 }
 
+// Sirve para descartar la partida en curso y para borrar una del historial.
 export function descartarPartida(db, id) {
   const ahora = Date.now();
   return db.runAsync(

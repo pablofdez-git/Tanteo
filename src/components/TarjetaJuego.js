@@ -5,7 +5,7 @@ import { colors } from '../theme';
 import IconoJuego from './IconoJuego';
 
 // Tarjeta de un juego en la pantalla de inicio.
-export default function TarjetaJuego({ juego }) {
+export default function TarjetaJuego({ juego, partidas = 0 }) {
   const router = useRouter();
 
   return (
@@ -19,7 +19,9 @@ export default function TarjetaJuego({ juego }) {
       </View>
       <Text style={styles.nombre}>{juego.nombre}</Text>
       <Text style={styles.modo}>{juego.modo}</Text>
-      <Text style={styles.info}>Sin partidas aún</Text>
+      <Text style={styles.info}>
+        {partidas === 0 ? 'Sin partidas aún' : `${partidas} ${partidas === 1 ? 'partida' : 'partidas'}`}
+      </Text>
     </Pressable>
   );
 }

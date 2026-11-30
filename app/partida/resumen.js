@@ -13,7 +13,7 @@ import { colors } from '../../src/theme';
 // Resultado de la partida recién terminada.
 export default function Resumen() {
   const { id } = useLocalSearchParams();
-  const partida = usePartida(id);
+  const { partida } = usePartida(id);
   const router = useRouter();
   const margenes = useSafeAreaInsets();
 

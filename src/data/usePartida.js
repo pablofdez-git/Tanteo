@@ -1,9 +1,9 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 
-import { obtenerPartida } from './partidas';
+import { descartarPartida, obtenerPartida } from './partidas';
 
-// Una partida guardada. undefined mientras carga y null si no existe.
+// Una partida guardada. "partida" es undefined mientras carga y null si no existe.
 export function usePartida(id) {
   const db = useSQLiteContext();
   const [partida, setPartida] = useState(undefined);
@@ -12,5 +12,5 @@ export function usePartida(id) {
     obtenerPartida(db, id).then(setPartida);
   }, [db, id]);
 
-  return partida;
+  return { partida, borrar: () => descartarPartida(db, id) };
 }
