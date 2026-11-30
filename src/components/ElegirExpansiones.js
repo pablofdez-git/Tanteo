@@ -3,17 +3,20 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { alternarEnLista } from '../lib/alternarEnLista';
+import { edicionDeElegidas } from '../lib/juegos';
 import { colors } from '../theme';
 import VentanaExpansiones from './VentanaExpansiones';
 
 // Resumen de las expansiones elegidas; al tocarlo se abre la lista completa.
 export default function ElegirExpansiones({ expansiones, elegidas, onCambiar }) {
   const [abierta, setAbierta] = useState(false);
-  const [edicion, setEdicion] = useState('antigua');
+  const [preferida, setPreferida] = useState('antigua');
+  // Si hay grandes marcadas (p. ej. al repetir partida), mandan ellas.
+  const edicion = edicionDeElegidas(expansiones, elegidas) ?? preferida;
 
   // Al cambiar de edición se desmarcan las grandes de la otra.
   const cambiarEdicion = (nueva) => {
-    setEdicion(nueva);
+    setPreferida(nueva);
     onCambiar(
       elegidas.filter((id) => {
         const expansion = expansiones.find((otra) => otra.id === id);

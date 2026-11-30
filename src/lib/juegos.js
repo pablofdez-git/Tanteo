@@ -32,6 +32,27 @@ export function expansionesDeEdicion(expansiones, edicion) {
   };
 }
 
+// Nombres de las expansiones de una partida. Si las dos ediciones comparten
+// nombre, a la nueva se le añade "(nueva)" para distinguirlas.
+export function nombresExpansiones(juego, expansionIds = []) {
+  const todas = juego?.expansiones ?? [];
+
+  return todas
+    .filter((expansion) => expansionIds.includes(expansion.id))
+    .map(({ nombre, edicion }) => {
+      const repetido = todas.filter((otra) => otra.nombre === nombre).length > 1;
+      return repetido && edicion === 'nueva' ? `${nombre} (nueva)` : nombre;
+    });
+}
+
+// Edición a la que obligan las expansiones marcadas, o null si valen para las dos.
+export function edicionDeElegidas(expansiones, elegidas) {
+  const conEdicion = expansiones.find(
+    (expansion) => elegidas.includes(expansion.id) && expansion.edicion !== 'todas'
+  );
+  return conEdicion?.edicion ?? null;
+}
+
 // Nombre de una categoría, o '' si la jugada no tiene.
 export function nombreCategoria(categorias, id) {
   return categorias.find((categoria) => categoria.id === id)?.nombre ?? '';

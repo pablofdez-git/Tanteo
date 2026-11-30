@@ -64,7 +64,7 @@ export async function obtenerPartida(db, id) {
 // Partidas terminadas de un juego, de la más reciente a la más antigua.
 export async function listarPartidasTerminadas(db, juegoId) {
   const partidas = await db.getAllAsync(
-    `SELECT id, juego_id, fecha_inicio, duracion, foto_uri FROM partidas
+    `SELECT id, juego_id, expansiones, fecha_inicio, duracion, foto_uri FROM partidas
      WHERE juego_id = ? AND estado = 'terminada' AND borrado_en IS NULL
      ORDER BY fecha_inicio DESC`,
     [juegoId]
@@ -73,6 +73,7 @@ export async function listarPartidasTerminadas(db, juegoId) {
   return Promise.all(
     partidas.map(async (partida) => ({
       ...partida,
+      expansiones: JSON.parse(partida.expansiones),
       participantes: await listarParticipantes(db, partida.id),
     }))
   );

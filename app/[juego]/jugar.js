@@ -31,9 +31,10 @@ export default function Jugar() {
   // La primera del historial es la más reciente de este juego.
   const ultima = useHistorial(juego)?.[0];
 
-  // Marca los mismos jugadores en su orden; se confirma con "Empezar".
+  // Marca los mismos jugadores (en su orden) y expansiones; se confirma con "Empezar".
   const repetirUltima = () => {
     setElegidos(ultima.participantes.map((participante) => participante.id));
+    setExpansiones(ultima.expansiones);
   };
 
   const irAPartida = () => router.push('/partida/en-curso');
@@ -41,6 +42,7 @@ export default function Jugar() {
   const crearEIr = async () => {
     await crear({ juegoId: juego, jugadorIds: turnos, expansiones });
     setElegidos([]);
+    setExpansiones([]);
     irAPartida();
   };
 

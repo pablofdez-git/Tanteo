@@ -2,9 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { uriFoto } from '../data/fotos';
+import { buscarJuego } from '../games';
 import { clasificar } from '../lib/clasificacion';
 import { formatearTiempo } from '../lib/cronometro';
 import { formatearFecha, formatearHora } from '../lib/fechas';
+import { nombresExpansiones } from '../lib/juegos';
 import { colors } from '../theme';
 
 // Resumen de una partida en el historial.
@@ -12,6 +14,7 @@ export default function TarjetaPartida({ partida, onPress }) {
   const clasificacion = clasificar(partida.participantes);
   const ganadores = clasificacion.filter((participante) => participante.ganador);
   const resto = clasificacion.filter((participante) => !participante.ganador);
+  const expansiones = nombresExpansiones(buscarJuego(partida.juego_id), partida.expansiones);
 
   return (
     <Pressable
@@ -53,6 +56,11 @@ export default function TarjetaPartida({ partida, onPress }) {
             </View>
           ))}
         </View>
+        {expansiones.length > 0 && (
+          <Text style={styles.secundario} numberOfLines={2}>
+            {expansiones.join(' · ')}
+          </Text>
+        )}
       </View>
     </Pressable>
   );

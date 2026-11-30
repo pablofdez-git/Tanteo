@@ -25,7 +25,7 @@ export default function Resumen() {
 
   if (!partida) return null;
 
-  // Otra partida del mismo juego, con los mismos jugadores y orden de turno.
+  // Otra partida igual: mismo juego, expansiones, jugadores y orden de turno.
   const revancha = async () => {
     // undefined = aún no se sabe si hay una en curso.
     if (enCurso === undefined || creando.current) return;
@@ -36,6 +36,7 @@ export default function Resumen() {
     creando.current = true;
     await crear({
       juegoId: partida.juego_id,
+      expansiones: partida.expansiones,
       jugadorIds: partida.participantes.map((participante) => participante.id),
     });
     router.replace('/partida/en-curso');

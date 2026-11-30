@@ -14,7 +14,7 @@ import { usePartida } from '../../src/data/usePartida';
 import { clasificar } from '../../src/lib/clasificacion';
 import { formatearTiempo } from '../../src/lib/cronometro';
 import { formatearFecha, formatearHora } from '../../src/lib/fechas';
-import { categoriasDePartida } from '../../src/lib/juegos';
+import { categoriasDePartida, nombresExpansiones } from '../../src/lib/juegos';
 import { colors } from '../../src/theme';
 
 // Detalle de una partida guardada.
@@ -29,6 +29,7 @@ export default function DetallePartida() {
 
   const elegido = partida.participantes.find((participante) => participante.id === corrigiendo);
   const categorias = categoriasDePartida(buscarJuego(partida.juego_id), partida.expansiones);
+  const expansiones = nombresExpansiones(buscarJuego(partida.juego_id), partida.expansiones);
   // Sin ninguna jugada categorizada (Catan, partidas antiguas) no hay desglose.
   const hayDesglose = categorias.length > 0 && partida.jugadas.some((jugada) => jugada.categoria);
 
@@ -69,6 +70,9 @@ export default function DetallePartida() {
           {buscarJuego(partida.juego_id)?.nombre} · {formatearHora(partida.fecha_inicio)} ·
           Duración {formatearTiempo(partida.duracion)}
         </Text>
+        {expansiones.length > 0 && (
+          <Text style={styles.detalle}>Expansiones: {expansiones.join(' · ')}</Text>
+        )}
         <FotoPartida foto={partida.foto_uri} onCambiar={ponerFoto} />
         {clasificar(partida.participantes).map((participante) => (
           <FilaClasificacion
