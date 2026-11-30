@@ -54,4 +54,23 @@ export async function iniciarBaseDatos(db) {
       PRAGMA user_version = 2;
     `);
   }
+
+  if (version < 3) {
+    // Cada anotación es una fila: de aquí salen la última jugada, el deshacer,
+    // el desglose y la gráfica. "categoria" se usará con los juegos (fase 3).
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS jugadas (
+        id TEXT PRIMARY KEY NOT NULL,
+        partida_id TEXT NOT NULL REFERENCES partidas(id),
+        jugador_id TEXT NOT NULL REFERENCES jugadores(id),
+        categoria TEXT,
+        puntos INTEGER NOT NULL,
+        momento INTEGER NOT NULL,
+        creado_en INTEGER NOT NULL,
+        actualizado_en INTEGER NOT NULL,
+        borrado_en INTEGER
+      );
+      PRAGMA user_version = 3;
+    `);
+  }
 }

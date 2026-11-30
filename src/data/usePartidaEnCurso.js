@@ -3,6 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 
 import {
+  anotarJugada,
   crearPartida,
   descartarPartida,
   obtenerPartidaEnCurso,
@@ -34,6 +35,7 @@ export function usePartidaEnCurso() {
   return {
     partida,
     crear: (datos) => ejecutar(crearPartida, datos),
+    anotar: (jugada) => ejecutar(anotarJugada, { ...jugada, partidaId: partida.id }),
     pausar: () => ejecutar(pausarPartida, partida.id),
     reanudar: () => ejecutar(reanudarPartida, partida.id),
     descartar: () => ejecutar(descartarPartida, partida.id),

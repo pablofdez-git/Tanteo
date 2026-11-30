@@ -39,7 +39,11 @@ export async function obtenerPartidaEnCurso(db) {
 
   // No se filtran los jugadores borrados: siguen formando parte de la partida.
   const participantes = await db.getAllAsync(
-    `SELECT j.id, j.nombre, j.color, pj.orden, pj.total
+    `SELECT j.id, j.nombre, j.color, pj.orden, pj.total,
+       (SELECT puntos FROM jugadas
+        WHERE partida_id = pj.partida_id AND jugador_id = pj.jugador_id
+          AND borrado_en IS NULL
+        ORDER BY momento DESC, rowid DESC LIMIT 1) AS ultima
      FROM partida_jugadores pj
      JOIN jugadores j ON j.id = pj.jugador_id
      WHERE pj.partida_id = ? AND pj.borrado_en IS NULL
@@ -48,6 +52,25 @@ export async function obtenerPartidaEnCurso(db) {
   );
 
   return { ...partida, participantes };
+}
+
+// Guarda la anotación y actualiza el total del jugador a la vez.
+export function anotarJugada(db, { partidaId, jugadorId, puntos }) {
+  const ahora = Date.now();
+
+  return db.withTransactionAsync(async () => {
+    await db.runAsync(
+      `INSERT INTO jugadas
+         (id, partida_id, jugador_id, puntos, momento, creado_en, actualizado_en)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [randomUUID(), partidaId, jugadorId, puntos, ahora, ahora, ahora]
+    );
+    await db.runAsync(
+      `UPDATE partida_jugadores SET total = total + ?, actualizado_en = ?
+       WHERE partida_id = ? AND jugador_id = ?`,
+      [puntos, ahora, partidaId, jugadorId]
+    );
+  });
 }
 
 export function pausarPartida(db, id) {
