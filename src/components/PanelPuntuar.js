@@ -2,9 +2,11 @@ import { useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { tienenValorFijo } from '../lib/juegos';
 import { conSigno } from '../lib/posiciones';
 import { pulsarTecla } from '../lib/teclado';
 import { colors } from '../theme';
+import BotonesDirectos from './BotonesDirectos';
 import BotonesRapidos from './BotonesRapidos';
 import BotonPrincipal from './BotonPrincipal';
 import SelectorCategoria from './SelectorCategoria';
@@ -12,8 +14,15 @@ import SelectorSigno from './SelectorSigno';
 import TecladoNumerico from './TecladoNumerico';
 
 // Panel inferior para sumar o restar puntos a un jugador.
-// Si el juego tiene categorías, hay que elegir una antes de anotar.
-export default function PanelPuntuar({ participante, categorias = [], onAnotar, onCerrar }) {
+// Con categorías de valor fijo (Catan) basta un toque en una. Si no, se escribe
+// la cantidad y, cuando hay categorías, se elige una antes de anotar.
+export default function PanelPuntuar({
+  participante,
+  categorias = [],
+  jugadas = [],
+  onAnotar,
+  onCerrar,
+}) {
   const [signo, setSigno] = useState(1);
   const [cantidad, setCantidad] = useState('');
   const [categoria, setCategoria] = useState(null);
@@ -24,12 +33,17 @@ export default function PanelPuntuar({ participante, categorias = [], onAnotar, 
   const texto = puntos === 0 ? '0' : conSigno(puntos);
 
   const faltaCategoria = categorias.length > 0 && !categoria;
+  const directo = tienenValorFijo(categorias);
 
-  const anotar = async () => {
+  const guardar = async (valor, categoriaId) => {
     // Evita anotar dos veces al pulsar dos veces seguidas.
-    if (puntos === 0 || faltaCategoria || anotando.current) return;
+    if (anotando.current) return;
     anotando.current = true;
-    await onAnotar(puntos, categoria);
+    await onAnotar(valor, categoriaId);
+  };
+
+  const anotar = () => {
+    if (puntos !== 0 && !faltaCategoria) guardar(puntos, categoria);
   };
 
   return (
@@ -48,30 +62,47 @@ export default function PanelPuntuar({ participante, categorias = [], onAnotar, 
               </Text>
               <SelectorSigno signo={signo} onCambiar={setSigno} />
             </View>
-            {categorias.length > 0 && (
-              <SelectorCategoria
-                categorias={categorias}
-                elegida={categoria}
-                onElegir={setCategoria}
-              />
+            {directo ? (
+              <>
+                <Text style={styles.cambio}>Total: {participante.total}</Text>
+                <BotonesDirectos
+                  categorias={categorias}
+                  signo={signo}
+                  jugadorId={participante.id}
+                  jugadas={jugadas}
+                  onElegir={guardar}
+                />
+              </>
+            ) : (
+              <>
+                {categorias.length > 0 && (
+                  <SelectorCategoria
+                    categorias={categorias}
+                    elegida={categoria}
+                    onElegir={setCategoria}
+                  />
+                )}
+                <View style={styles.resultado}>
+                  <Text style={styles.cantidad}>{texto}</Text>
+                  <Text style={styles.cambio}>
+                    {participante.total} → {participante.total + puntos}
+                  </Text>
+                </View>
+                <BotonesRapidos onElegir={setCantidad} />
+                <TecladoNumerico
+                  onTecla={(tecla) => setCantidad((actual) => pulsarTecla(actual, tecla))}
+                />
+                <BotonPrincipal
+                  texto={
+                    faltaCategoria
+                      ? 'Elige una categoría'
+                      : `Anotar ${texto} a ${participante.nombre}`
+                  }
+                  onPress={anotar}
+                  desactivado={puntos === 0 || faltaCategoria}
+                />
+              </>
             )}
-            <View style={styles.resultado}>
-              <Text style={styles.cantidad}>{texto}</Text>
-              <Text style={styles.cambio}>
-                {participante.total} → {participante.total + puntos}
-              </Text>
-            </View>
-            <BotonesRapidos onElegir={setCantidad} />
-            <TecladoNumerico
-              onTecla={(tecla) => setCantidad((actual) => pulsarTecla(actual, tecla))}
-            />
-            <BotonPrincipal
-              texto={
-                faltaCategoria ? 'Elige una categoría' : `Anotar ${texto} a ${participante.nombre}`
-              }
-              onPress={anotar}
-              desactivado={puntos === 0 || faltaCategoria}
-            />
           </ScrollView>
         </View>
       </View>

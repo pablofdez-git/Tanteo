@@ -5,7 +5,10 @@ import { tiempoJugado } from '../lib/cronometro';
 
 // Consultas de partidas. Solo puede haber una en curso a la vez.
 
-export async function crearPartida(db, { juegoId, jugadorIds, expansiones = [] }) {
+export async function crearPartida(
+  db,
+  { juegoId, jugadorIds, expansiones = [], puntosIniciales = 0 }
+) {
   const partidaId = randomUUID();
   const ahora = Date.now();
 
@@ -21,9 +24,9 @@ export async function crearPartida(db, { juegoId, jugadorIds, expansiones = [] }
     for (const [indice, jugadorId] of jugadorIds.entries()) {
       await db.runAsync(
         `INSERT INTO partida_jugadores
-           (id, partida_id, jugador_id, orden, creado_en, actualizado_en)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-        [randomUUID(), partidaId, jugadorId, indice + 1, ahora, ahora]
+           (id, partida_id, jugador_id, orden, total, creado_en, actualizado_en)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [randomUUID(), partidaId, jugadorId, indice + 1, puntosIniciales, ahora, ahora]
       );
     }
   });
@@ -143,9 +146,27 @@ export function corregirPuntos(db, jugada) {
   });
 }
 
-// Debe llamarse dentro de una transacción.
-async function insertarJugada(db, { partidaId, jugadorId, puntos, categoria = null }) {
+// Debe llamarse dentro de una transacción. Si la categoría es única, antes se le
+// quita a quien la tuviera. Las dos jugadas llevan el mismo "momento".
+async function insertarJugada(db, { unico = false, ...jugada }) {
   const ahora = Date.now();
+
+  if (unico && jugada.puntos > 0) {
+    const anteriores = await db.getAllAsync(
+      `SELECT jugador_id, SUM(puntos) AS puntos FROM jugadas
+       WHERE partida_id = ? AND categoria = ? AND jugador_id <> ? AND borrado_en IS NULL
+       GROUP BY jugador_id HAVING SUM(puntos) > 0`,
+      [jugada.partidaId, jugada.categoria, jugada.jugadorId]
+    );
+    for (const anterior of anteriores) {
+      const quitar = { ...jugada, jugadorId: anterior.jugador_id, puntos: -anterior.puntos };
+      await guardarJugada(db, quitar, ahora);
+    }
+  }
+  await guardarJugada(db, jugada, ahora);
+}
+
+async function guardarJugada(db, { partidaId, jugadorId, puntos, categoria = null }, ahora) {
   const partida = await db.getFirstAsync(
     'SELECT duracion, reanudada_en FROM partidas WHERE id = ?',
     [partidaId]
@@ -187,32 +208,33 @@ async function guardarClasificacion(db, partidaId) {
   }
 }
 
-// Anula la última jugada (la marca como borrada) y corrige el total.
+// Anula la última anotación (la marca como borrada) y corrige los totales. Si
+// fue un traspaso de una categoría única, se anulan sus dos jugadas a la vez.
 export function deshacerUltimaJugada(db, partidaId) {
   const ahora = Date.now();
 
   return db.withTransactionAsync(async () => {
-    const jugada = await db.getFirstAsync(
+    const jugadas = await db.getAllAsync(
       `SELECT id, jugador_id, puntos FROM jugadas
-       WHERE partida_id = ? AND borrado_en IS NULL
-       ORDER BY momento DESC, rowid DESC LIMIT 1`,
-      [partidaId]
+       WHERE partida_id = ? AND borrado_en IS NULL AND momento =
+         (SELECT MAX(momento) FROM jugadas WHERE partida_id = ? AND borrado_en IS NULL)`,
+      [partidaId, partidaId]
     );
-    if (!jugada) return;
 
-    await db.runAsync('UPDATE jugadas SET borrado_en = ?, actualizado_en = ? WHERE id = ?', [
-      ahora,
-      ahora,
-      jugada.id,
-    ]);
-    await db.runAsync(
-      `UPDATE partida_jugadores SET total = total - ?, actualizado_en = ?
-       WHERE partida_id = ? AND jugador_id = ?`,
-      [jugada.puntos, ahora, partidaId, jugada.jugador_id]
-    );
+    for (const jugada of jugadas) {
+      await db.runAsync('UPDATE jugadas SET borrado_en = ?, actualizado_en = ? WHERE id = ?', [
+        ahora,
+        ahora,
+        jugada.id,
+      ]);
+      await db.runAsync(
+        `UPDATE partida_jugadores SET total = total - ?, actualizado_en = ?
+         WHERE partida_id = ? AND jugador_id = ?`,
+        [jugada.puntos, ahora, partidaId, jugada.jugador_id]
+      );
+    }
   });
 }
-
 // Para el cronómetro, marca la partida como terminada y guarda el resultado.
 export function finalizarPartida(db, partidaId) {
   const ahora = Date.now();

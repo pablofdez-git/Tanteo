@@ -7,7 +7,9 @@ export function calcularDesglose(participantes, jugadas, categorias) {
   return participantes.map((participante) => {
     const suyas = jugadas.filter((jugada) => jugada.jugador_id === participante.id);
 
-    const partes = todas
+    const anotado = suyas.reduce((suma, jugada) => suma + jugada.puntos, 0);
+    const inicio = participante.total === undefined ? 0 : participante.total - anotado;
+    const porCategoria = todas
       .map((categoria) => ({
         ...categoria,
         puntos: suyas
@@ -18,6 +20,11 @@ export function calcularDesglose(participantes, jugadas, categorias) {
       }))
       // Lo que se queda en cero (nada, o sumado y luego restado) no se muestra.
       .filter((parte) => parte.puntos !== 0);
+    // Los puntos de salida van delante.
+    const partes =
+      inicio === 0
+        ? porCategoria
+        : [{ id: 'inicio', nombre: 'Inicio', puntos: inicio }, ...porCategoria];
 
     return { ...participante, partes };
   });

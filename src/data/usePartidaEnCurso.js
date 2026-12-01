@@ -2,6 +2,8 @@ import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 
+import { buscarJuego } from '../games';
+import { esCategoriaUnica } from '../lib/juegos';
 import {
   anotarJugada,
   cambiarExpansiones,
@@ -37,13 +39,26 @@ export function usePartidaEnCurso() {
 
   return {
     partida,
-    crear: (datos) => ejecutar(crearPartida, datos),
+    crear: (datos) =>
+      ejecutar(crearPartida, {
+        ...datos,
+        puntosIniciales: buscarJuego(datos.juegoId)?.puntosIniciales ?? 0,
+      }),
     // Primero se pinta y luego se guarda, para no perder toques seguidos al marcar.
     ponerExpansiones: (expansiones) => {
       setPartida((actual) => ({ ...actual, expansiones }));
       return cambiarExpansiones(db, partida.id, expansiones);
     },
-    anotar: (jugada) => ejecutar(anotarJugada, { ...jugada, partidaId: partida.id }),
+    anotar: (jugada) =>
+      ejecutar(anotarJugada, {
+        ...jugada,
+        partidaId: partida.id,
+        unico: esCategoriaUnica(
+          buscarJuego(partida.juego_id),
+          partida.expansiones,
+          jugada.categoria
+        ),
+      }),
     pausar: () => ejecutar(pausarPartida, partida.id),
     reanudar: () => ejecutar(reanudarPartida, partida.id),
     descartar: () => ejecutar(descartarPartida, partida.id),

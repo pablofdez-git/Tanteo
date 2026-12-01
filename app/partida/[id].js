@@ -97,6 +97,7 @@ export default function DetallePartida() {
         <PanelPuntuar
           participante={elegido}
           categorias={categorias}
+          jugadas={partida.jugadas}
           onAnotar={guardarCorreccion}
           onCerrar={() => setCorrigiendo(null)}
         />

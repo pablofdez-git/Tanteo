@@ -208,9 +208,9 @@ La partida en curso se guarda continuamente para no perderla si se cierra la app
 
 **Fase 3 — Juegos**
 - `src/games/` con la configuración de Carcassonne y después Catan. Carcassonne está TERMINADO (categorías, expansiones de las dos ediciones y mini expansiones); Catan está EN CURSO:
-  1. Configuración de Catan base (sin expansiones) en `src/games/catan.js`: categorías Poblado, Mejorar a ciudad, Carretera más larga, Gran ejército y Carta de PV, con `valor` y `unico`. HECHO, **PENDIENTE DE REVISAR EN EL MÓVIL** (comprobar que el panel de puntuar muestra las 5 categorías y que el detalle enseña el desglose).
-  2. Botones directos en el panel de puntuar para categorías con `valor` (+Poblado, +Ciudad…), con opción de restar. Pendiente.
-  3. Categorías `unico`: al dárselas a otro jugador se le quitan al anterior (dos jugadas: −2 y +2). Pendiente.
+  1. Configuración de Catan base (sin expansiones) en `src/games/catan.js`: categorías Poblado, Mejorar a ciudad, Carretera más larga, Gran ejército y Carta de PV, con `valor` y `unico`. HECHO y revisado en el móvil.
+  2. Botones directos en el panel de puntuar para categorías con `valor` (+Poblado, +Ciudad…), con opción de restar. HECHO y revisado en el móvil. Además, cada jugador empieza con 2 puntos (`puntosIniciales`).
+  3. Categorías `unico`: al dárselas a otro jugador se le quitan al anterior (dos jugadas: −2 y +2). HECHO y revisado en el móvil. La tarjeta de quien las tiene muestra su icono.
   4. Final al llegar al objetivo (teniendo en cuenta el de la expansión). Pendiente; falta decidir si termina sola o muestra un aviso para confirmar.
   5. Expansión Navegantes (objetivo 12, categoría Nueva isla). Más adelante.
 - Elegir qué juegos aparecen en Mis juegos.

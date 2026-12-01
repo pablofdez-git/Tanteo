@@ -1,6 +1,8 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 
+import { buscarJuego } from '../games';
+import { esCategoriaUnica } from '../lib/juegos';
 import { borrarFoto, guardarFoto } from './fotos';
 import { cambiarFoto, corregirPuntos, descartarPartida, obtenerPartida } from './partidas';
 
@@ -28,7 +30,9 @@ export function usePartida(id) {
   };
 
   const corregir = async (jugadorId, puntos, categoria) => {
-    await corregirPuntos(db, { partidaId: id, jugadorId, puntos, categoria });
+    const juego = buscarJuego(partida.juego_id);
+    const unico = esCategoriaUnica(juego, partida.expansiones, categoria);
+    await corregirPuntos(db, { partidaId: id, jugadorId, puntos, categoria, unico });
     await recargar();
   };
 

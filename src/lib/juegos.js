@@ -69,6 +69,16 @@ export function buscarPorNombre(lista, texto) {
   return lista.filter((elemento) => simple(elemento.nombre).includes(buscado));
 }
 
+// true si todas las categorías valen unos puntos fijos: no hace falta teclado.
+export function tienenValorFijo(categorias) {
+  return categorias.length > 0 && categorias.every((categoria) => categoria.valor !== undefined);
+}
+
+export function esCategoriaUnica(juego, expansionIds, categoriaId) {
+  const categorias = categoriasDePartida(juego, expansionIds);
+  return Boolean(categorias.find((categoria) => categoria.id === categoriaId)?.unico);
+}
+
 // Nombre de una categoría, o '' si la jugada no tiene.
 export function nombreCategoria(categorias, id) {
   return categorias.find((categoria) => categoria.id === id)?.nombre ?? '';

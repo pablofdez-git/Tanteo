@@ -1,11 +1,15 @@
-// Puntos que llevaba cada jugador tras cada anotación, empezando en 0.
+// Puntos que llevaba cada jugador tras cada anotación, empezando en sus puntos de salida.
 // Las jugadas llegan de la más reciente a la más antigua.
 export function calcularEvolucion(participantes, jugadas) {
   const enOrden = [...jugadas].reverse();
 
-  return participantes.map(({ id, nombre, color }) => {
-    let total = 0;
-    const puntos = [0];
+  return participantes.map(({ id, nombre, color, total: final }) => {
+    // Puntos de salida: lo que tiene en total y no viene de ninguna jugada.
+    const anotado = jugadas
+      .filter((jugada) => jugada.jugador_id === id)
+      .reduce((suma, jugada) => suma + jugada.puntos, 0);
+    let total = final === undefined ? 0 : final - anotado;
+    const puntos = [total];
     for (const jugada of enOrden) {
       if (jugada.jugador_id === id) total += jugada.puntos;
       puntos.push(total);

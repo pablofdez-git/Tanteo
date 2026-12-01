@@ -108,6 +108,7 @@ export default function EnCurso() {
               key={participante.id}
               participante={participante}
               categorias={categorias}
+              jugadas={partida.jugadas}
               posicion={textoPosicion(participante, partida.participantes)}
               onPress={() => setPuntuando(participante.id)}
             />
@@ -132,6 +133,7 @@ export default function EnCurso() {
         <PanelPuntuar
           participante={elegido}
           categorias={categorias}
+          jugadas={partida.jugadas}
           onAnotar={guardarPuntos}
           onCerrar={() => setPuntuando(null)}
         />
