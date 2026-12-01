@@ -17,7 +17,7 @@ export default function SelectorCategoria({ categorias, elegida, onElegir }) {
             style={[styles.boton, activa && styles.activo]}
           >
             <View style={[styles.marca, { backgroundColor: categoria.color }]} />
-            <Text style={styles.texto} numberOfLines={1}>
+            <Text style={styles.texto} numberOfLines={2}>
               {categoria.nombre}
             </Text>
           </Pressable>
@@ -37,6 +37,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: 12,
     borderWidth: 2,
     borderColor: colors.border,
@@ -44,5 +46,6 @@ const styles = StyleSheet.create({
   },
   activo: { borderColor: colors.accent, backgroundColor: colors.surface2 },
   marca: { width: 10, height: 10, borderRadius: 3 },
-  texto: { color: colors.text, fontSize: 13, fontWeight: '600' },
+  // flexShrink: los nombres largos pasan a dos líneas en vez de salirse del botón.
+  texto: { flexShrink: 1, color: colors.text, fontSize: 13, fontWeight: '600', textAlign: 'center' },
 });
