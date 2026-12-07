@@ -3,7 +3,7 @@
 // "valor": puntos fijos que da la categoría; el panel los anota con un toque.
 // "unico": solo lo puede tener un jugador a la vez (Carretera más larga, Gran ejército).
 // "icono" (MaterialCommunityIcons): se ve en la tarjeta de quien la tiene.
-// El final al llegar al objetivo todavía no está hecho.
+// "objetivo": al llegar, la app avisa y ofrece finalizar la partida.
 export default {
   id: 'catan',
   nombre: 'Catan',

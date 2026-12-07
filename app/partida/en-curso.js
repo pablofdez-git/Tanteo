@@ -1,6 +1,6 @@
 import { Stack, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BotonPrincipal from '../../src/components/BotonPrincipal';
@@ -12,7 +12,11 @@ import RegistroJugadas from '../../src/components/RegistroJugadas';
 import TarjetaParticipante from '../../src/components/TarjetaParticipante';
 import { buscarJuego } from '../../src/games';
 import { usePartidaEnCurso } from '../../src/data/usePartidaEnCurso';
-import { categoriasDePartida, categoriasQueSePierden } from '../../src/lib/juegos';
+import {
+  categoriasDePartida,
+  categoriasQueSePierden,
+  objetivoDePartida,
+} from '../../src/lib/juegos';
 import { textoPosicion } from '../../src/lib/posiciones';
 import { colors } from '../../src/theme';
 
@@ -39,10 +43,28 @@ export default function EnCurso() {
 
   const juego = buscarJuego(partida.juego_id);
   const categorias = categoriasDePartida(juego, partida.expansiones);
+  const objetivo = objetivoDePartida(juego, partida.expansiones);
+
+  const terminar = async () => {
+    const { id } = partida;
+    await finalizar();
+    // "replace" para que la flecha de volver no regrese a la partida cerrada.
+    router.replace({ pathname: '/partida/resumen', params: { id } });
+  };
+
+  // Se pregunta en vez de cerrar sola: un toque equivocado no acaba la partida.
+  const avisarObjetivo = (nombre, total) => {
+    Alert.alert(`${nombre} llega a ${total} puntos`, `El objetivo son ${objetivo}.`, [
+      { text: 'Seguir jugando', style: 'cancel' },
+      { text: 'Finalizar', onPress: terminar },
+    ]);
+  };
 
   const guardarPuntos = async (puntos, categoria) => {
+    const total = elegido.total + puntos;
     await anotar({ jugadorId: puntuando, puntos, categoria });
     setPuntuando(null);
+    if (objetivo && puntos > 0 && total >= objetivo) avisarObjetivo(elegido.nombre, total);
   };
 
   // No se puede quitar una expansión si ya hay puntos en sus categorías.
@@ -68,15 +90,7 @@ export default function EnCurso() {
   const confirmarFinalizar = () => {
     Alert.alert('Finalizar partida', 'Se guardará el resultado y no podrás seguir puntuando.', [
       { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Finalizar',
-        onPress: async () => {
-          const { id } = partida;
-          await finalizar();
-          // "replace" para que la flecha de volver no regrese a la partida cerrada.
-          router.replace({ pathname: '/partida/resumen', params: { id } });
-        },
-      },
+      { text: 'Finalizar', onPress: terminar },
     ]);
   };
 
@@ -102,6 +116,7 @@ export default function EnCurso() {
         contentContainerStyle={[styles.contenido, { paddingBottom: margenes.bottom + 16 }]}
       >
         <Cronometro partida={partida} onPausar={pausar} onReanudar={reanudar} />
+        {objetivo && <Text style={styles.objetivo}>Objetivo: {objetivo} puntos</Text>}
         <View style={styles.rejilla}>
           {partida.participantes.map((participante) => (
             <TarjetaParticipante
@@ -145,6 +160,7 @@ export default function EnCurso() {
 const styles = StyleSheet.create({
   pantalla: { backgroundColor: colors.bg },
   contenido: { gap: 12, padding: 20 },
+  objetivo: { color: colors.muted, fontSize: 14, textAlign: 'center' },
   rejilla: {
     flexDirection: 'row',
     flexWrap: 'wrap',

@@ -147,7 +147,7 @@ Las pantallas **no deben tener nada específico de un juego**. Cada juego es un 
 Modos de puntuación (`modo`):
 
 - `acumulativo` (Carcassonne): se suman puntos durante la partida; gana quien más tiene al final.
-- `objetivo` (Catan): los puntos suben y bajan; la partida termina sola al llegar al objetivo.
+- `objetivo` (Catan): los puntos suben y bajan; al llegar al objetivo la app avisa y se confirma el final.
 - `rondas` (Uno, Chinchón…): una fila por ronda; puede ganar quien menos tiene.
 - `hoja` (7 Wonders…): no se apunta nada durante la partida; al final se rellena una hoja por categorías.
 
@@ -211,7 +211,7 @@ La partida en curso se guarda continuamente para no perderla si se cierra la app
   1. Configuración de Catan base (sin expansiones) en `src/games/catan.js`: categorías Poblado, Mejorar a ciudad, Carretera más larga, Gran ejército y Carta de PV, con `valor` y `unico`. HECHO y revisado en el móvil.
   2. Botones directos en el panel de puntuar para categorías con `valor` (+Poblado, +Ciudad…), con opción de restar. HECHO y revisado en el móvil. Además, cada jugador empieza con 2 puntos (`puntosIniciales`).
   3. Categorías `unico`: al dárselas a otro jugador se le quitan al anterior (dos jugadas: −2 y +2). HECHO y revisado en el móvil. La tarjeta de quien las tiene muestra su icono.
-  4. Final al llegar al objetivo (teniendo en cuenta el de la expansión). Pendiente; falta decidir si termina sola o muestra un aviso para confirmar.
+  4. Final al llegar al objetivo (teniendo en cuenta el de la expansión). Decidido: no termina sola, muestra un aviso para finalizar o seguir. HECHO y revisado en el móvil.
   5. Expansión Navegantes (objetivo 12, categoría Nueva isla). Más adelante.
 - Elegir qué juegos aparecen en Mis juegos.
 - Las pantallas leen la configuración: categorías, expansiones, modo de puntuación.
