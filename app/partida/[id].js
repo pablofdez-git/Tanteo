@@ -9,6 +9,7 @@ import FilaClasificacion from '../../src/components/FilaClasificacion';
 import FotoPartida from '../../src/components/FotoPartida';
 import GraficaPartida from '../../src/components/GraficaPartida';
 import PanelPuntuar from '../../src/components/PanelPuntuar';
+import TiemposTurnos from '../../src/components/TiemposTurnos';
 import { buscarJuego } from '../../src/games';
 import { usePartida } from '../../src/data/usePartida';
 import { clasificar } from '../../src/lib/clasificacion';
@@ -88,6 +89,9 @@ export default function DetallePartida() {
             jugadas={partida.jugadas}
             categorias={categorias}
           />
+        )}
+        {partida.turnos.length > 0 && (
+          <TiemposTurnos participantes={partida.participantes} turnos={partida.turnos} />
         )}
         {partida.jugadas.length > 0 && (
           <GraficaPartida participantes={partida.participantes} jugadas={partida.jugadas} />

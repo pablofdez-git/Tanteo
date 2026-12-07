@@ -216,7 +216,7 @@ La partida en curso se guarda continuamente para no perderla si se cierra la app
   5. Expansión Navegantes (objetivo 12, categoría Nueva isla). Más adelante.
 - Tiempo por turnos (para todos los juegos, opcional con el interruptor "Medir turnos" al crear la partida). Los turnos solo miden tiempo: se puede puntuar a cualquiera en cualquier momento.
   1. Contador por jugador en la partida en curso, con "Empezar turnos" (la colocación inicial no cuenta), "Siguiente turno" y "Turno anterior". HECHO y revisado en el móvil.
-  2. Tiempo de cada jugador en el resumen y en el detalle.
+  2. Tiempo de cada jugador en el resumen y en el detalle (turnos, total y media). HECHO y revisado en el móvil.
   3. Estadísticas: jugador más rápido y más lento, comparando la **media por turno** (no el total).
 - Elegir qué juegos aparecen en Mis juegos.
 - Las pantallas leen la configuración: categorías, expansiones, modo de puntuación.

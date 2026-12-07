@@ -7,6 +7,7 @@ import BotonPrincipal from '../../src/components/BotonPrincipal';
 import BotonTexto from '../../src/components/BotonTexto';
 import FilaClasificacion from '../../src/components/FilaClasificacion';
 import FotoPartida from '../../src/components/FotoPartida';
+import TiemposTurnos from '../../src/components/TiemposTurnos';
 import { buscarJuego } from '../../src/games';
 import { usePartida } from '../../src/data/usePartida';
 import { usePartidaEnCurso } from '../../src/data/usePartidaEnCurso';
@@ -54,6 +55,9 @@ export default function Resumen() {
       {clasificar(partida.participantes).map((participante) => (
         <FilaClasificacion key={participante.id} participante={participante} />
       ))}
+      {partida.turnos.length > 0 && (
+        <TiemposTurnos participantes={partida.participantes} turnos={partida.turnos} />
+      )}
       <FotoPartida foto={partida.foto_uri} onCambiar={ponerFoto} />
       <BotonPrincipal texto="Revancha" onPress={revancha} />
       <BotonTexto texto="Volver al inicio" onPress={() => router.dismissAll()} />

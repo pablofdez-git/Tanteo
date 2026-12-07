@@ -86,8 +86,15 @@ export async function obtenerPartida(db, id) {
 
   const participantes = await listarParticipantes(db, id);
   const jugadas = await listarJugadas(db, id);
+  const turnos = await listarTurnos(db, id);
 
-  return { ...partida, expansiones: JSON.parse(partida.expansiones), participantes, jugadas };
+  return {
+    ...partida,
+    expansiones: JSON.parse(partida.expansiones),
+    participantes,
+    jugadas,
+    turnos,
+  };
 }
 
 // Partidas terminadas de un juego, de la más reciente a la más antigua.
