@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 
 import { formatearTiempo, tiempoJugado } from './cronometro';
 
-// Texto del cronómetro, que se refresca solo mientras la partida no esté en pausa.
-export function useTiempoJugado(partida) {
+// Milisegundos jugados, refrescados solos mientras la partida no esté en pausa.
+export function useReloj(partida) {
   const [, setTic] = useState(0);
   const corriendo = Boolean(partida) && partida.reanudada_en !== null;
 
@@ -13,5 +13,11 @@ export function useTiempoJugado(partida) {
     return () => clearInterval(intervalo);
   }, [corriendo]);
 
-  return partida ? formatearTiempo(tiempoJugado(partida, Date.now())) : '';
+  return partida ? tiempoJugado(partida, Date.now()) : 0;
+}
+
+// Texto del cronómetro.
+export function useTiempoJugado(partida) {
+  const reloj = useReloj(partida);
+  return partida ? formatearTiempo(reloj) : '';
 }

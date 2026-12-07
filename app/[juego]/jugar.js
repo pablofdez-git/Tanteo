@@ -6,6 +6,7 @@ import BotonPrincipal from '../../src/components/BotonPrincipal';
 import BotonTexto from '../../src/components/BotonTexto';
 import ChipJugador from '../../src/components/ChipJugador';
 import ElegirExpansiones from '../../src/components/ElegirExpansiones';
+import InterruptorOpcion from '../../src/components/InterruptorOpcion';
 import { useJuegoActual } from '../../src/data/juegoActual';
 import { useHistorial } from '../../src/data/useHistorial';
 import { useJugadores } from '../../src/data/useJugadores';
@@ -23,6 +24,7 @@ export default function Jugar() {
   const empezando = useRef(false);
   const [elegidos, setElegidos] = useState([]); // ids, en orden de turno
   const [expansiones, setExpansiones] = useState([]); // ids
+  const [medirTurnos, setMedirTurnos] = useState(true);
   const disponibles = buscarJuego(juego)?.expansiones ?? [];
 
   // Descarta los que se hayan eliminado después de elegirlos.
@@ -40,7 +42,7 @@ export default function Jugar() {
   const irAPartida = () => router.push('/partida/en-curso');
 
   const crearEIr = async () => {
-    await crear({ juegoId: juego, jugadorIds: turnos, expansiones });
+    await crear({ juegoId: juego, jugadorIds: turnos, expansiones, medirTurnos });
     setElegidos([]);
     setExpansiones([]);
     irAPartida();
@@ -94,6 +96,12 @@ export default function Jugar() {
             onCambiar={setExpansiones}
           />
         )}
+        <InterruptorOpcion
+          titulo="Medir turnos"
+          ayuda="Cuenta el tiempo que tarda cada jugador."
+          activado={medirTurnos}
+          onCambiar={setMedirTurnos}
+        />
         {ultima && <BotonTexto texto="Repetir última partida" onPress={repetirUltima} />}
         <BotonTexto texto="Gestionar jugadores" onPress={() => router.push('/jugadores')} />
       </ScrollView>

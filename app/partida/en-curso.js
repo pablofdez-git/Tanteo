@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import BarraTurnos from '../../src/components/BarraTurnos';
 import BotonPrincipal from '../../src/components/BotonPrincipal';
 import BotonTexto from '../../src/components/BotonTexto';
 import Cronometro from '../../src/components/Cronometro';
@@ -10,6 +11,7 @@ import ElegirExpansiones from '../../src/components/ElegirExpansiones';
 import PanelPuntuar from '../../src/components/PanelPuntuar';
 import RegistroJugadas from '../../src/components/RegistroJugadas';
 import TarjetaParticipante from '../../src/components/TarjetaParticipante';
+import TiempoJugador from '../../src/components/TiempoJugador';
 import { buscarJuego } from '../../src/games';
 import { usePartidaEnCurso } from '../../src/data/usePartidaEnCurso';
 import {
@@ -30,6 +32,8 @@ export default function EnCurso() {
     deshacer,
     finalizar,
     ponerExpansiones,
+    pasarTurno,
+    volverTurno,
   } = usePartidaEnCurso();
   const [puntuando, setPuntuando] = useState(null); // id del jugador con el panel abierto
   const ocupado = useRef(false); // evita dos operaciones a la vez por un doble toque
@@ -80,10 +84,10 @@ export default function EnCurso() {
     ponerExpansiones(expansiones);
   };
 
-  const deshacerUltima = async () => {
+  const sinSolapar = async (accion) => {
     if (ocupado.current) return;
     ocupado.current = true;
-    await deshacer();
+    await accion();
     ocupado.current = false;
   };
 
@@ -117,6 +121,13 @@ export default function EnCurso() {
       >
         <Cronometro partida={partida} onPausar={pausar} onReanudar={reanudar} />
         {objetivo && <Text style={styles.objetivo}>Objetivo: {objetivo} puntos</Text>}
+        {partida.medir_turnos === 1 && (
+          <BarraTurnos
+            partida={partida}
+            onSiguiente={() => sinSolapar(pasarTurno)}
+            onAnterior={() => sinSolapar(volverTurno)}
+          />
+        )}
         <View style={styles.rejilla}>
           {partida.participantes.map((participante) => (
             <TarjetaParticipante
@@ -126,7 +137,11 @@ export default function EnCurso() {
               jugadas={partida.jugadas}
               posicion={textoPosicion(participante, partida.participantes)}
               onPress={() => setPuntuando(participante.id)}
-            />
+            >
+              {partida.medir_turnos === 1 && (
+                <TiempoJugador partida={partida} jugadorId={participante.id} />
+              )}
+            </TarjetaParticipante>
           ))}
         </View>
         {juego?.expansiones?.length > 0 && (
@@ -139,7 +154,7 @@ export default function EnCurso() {
         <RegistroJugadas
           jugadas={partida.jugadas}
           categorias={categorias}
-          onDeshacer={deshacerUltima}
+          onDeshacer={() => sinSolapar(deshacer)}
         />
         <BotonPrincipal texto="Finalizar partida" onPress={confirmarFinalizar} />
         <BotonTexto texto="Descartar partida" onPress={confirmarDescartar} peligro />

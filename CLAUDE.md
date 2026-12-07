@@ -188,6 +188,7 @@ Carcassonne: modo `acumulativo`, categorías Ciudad, Camino, Monasterio, Granja 
 - `mis_juegos`: id (el del juego). Los juegos añadidos al inicio. Los que ya tenían partidas al actualizar se añaden solos.
 - `partidas`: id, juegoId, expansiones[], fechaInicio, duracion, fotoUri, estado (`en_curso` | `terminada`), notas.
 - `partida_jugadores`: partidaId, jugadorId, orden, total, posicion, ganador.
+- `turnos`: id, partidaId, jugadorId, inicio, fin (en tiempo de cronómetro, así las pausas no cuentan; fin vacío = turno en curso). `partidas` lleva además `medirTurnos`.
 - `jugadas`: id, partidaId, jugadorId, categoria, puntos, momento (marca de tiempo). Cada anotación se guarda por separado: de aquí salen el registro, el deshacer, el desglose por categoría y la gráfica.
 
 La partida en curso se guarda continuamente para no perderla si se cierra la app.
@@ -213,6 +214,10 @@ La partida en curso se guarda continuamente para no perderla si se cierra la app
   3. Categorías `unico`: al dárselas a otro jugador se le quitan al anterior (dos jugadas: −2 y +2). HECHO y revisado en el móvil. La tarjeta de quien las tiene muestra su icono.
   4. Final al llegar al objetivo (teniendo en cuenta el de la expansión). Decidido: no termina sola, muestra un aviso para finalizar o seguir. HECHO y revisado en el móvil.
   5. Expansión Navegantes (objetivo 12, categoría Nueva isla). Más adelante.
+- Tiempo por turnos (para todos los juegos, opcional con el interruptor "Medir turnos" al crear la partida). Los turnos solo miden tiempo: se puede puntuar a cualquiera en cualquier momento.
+  1. Contador por jugador en la partida en curso, con "Empezar turnos" (la colocación inicial no cuenta), "Siguiente turno" y "Turno anterior". HECHO y revisado en el móvil.
+  2. Tiempo de cada jugador en el resumen y en el detalle.
+  3. Estadísticas: jugador más rápido y más lento, comparando la **media por turno** (no el total).
 - Elegir qué juegos aparecen en Mis juegos.
 - Las pantallas leen la configuración: categorías, expansiones, modo de puntuación.
 - Pantalla para añadir juegos propios desde la app.

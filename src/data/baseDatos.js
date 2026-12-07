@@ -97,4 +97,23 @@ export async function iniciarBaseDatos(db) {
       PRAGMA user_version = 5;
     `);
   }
+
+  if (version < 6) {
+    // Turnos: una fila por turno. "inicio" y "fin" son lo que marcaba el
+    // cronómetro de la partida (así las pausas no cuentan). "fin" vacío = en curso.
+    await db.execAsync(`
+      ALTER TABLE partidas ADD COLUMN medir_turnos INTEGER NOT NULL DEFAULT 0;
+      CREATE TABLE IF NOT EXISTS turnos (
+        id TEXT PRIMARY KEY NOT NULL,
+        partida_id TEXT NOT NULL REFERENCES partidas(id),
+        jugador_id TEXT NOT NULL REFERENCES jugadores(id),
+        inicio INTEGER NOT NULL,
+        fin INTEGER,
+        creado_en INTEGER NOT NULL,
+        actualizado_en INTEGER NOT NULL,
+        borrado_en INTEGER
+      );
+      PRAGMA user_version = 6;
+    `);
+  }
 }

@@ -37,6 +37,7 @@ export default function Resumen() {
     await crear({
       juegoId: partida.juego_id,
       expansiones: partida.expansiones,
+      medirTurnos: partida.medir_turnos === 1,
       jugadorIds: partida.participantes.map((participante) => participante.id),
     });
     router.replace('/partida/en-curso');

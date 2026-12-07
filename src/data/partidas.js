@@ -2,12 +2,13 @@ import { randomUUID } from 'expo-crypto';
 
 import { clasificar } from '../lib/clasificacion';
 import { tiempoJugado } from '../lib/cronometro';
+import { cerrarTurno, listarTurnos } from './turnosPartida';
 
 // Consultas de partidas. Solo puede haber una en curso a la vez.
 
 export async function crearPartida(
   db,
-  { juegoId, jugadorIds, expansiones = [], puntosIniciales = 0 }
+  { juegoId, jugadorIds, expansiones = [], puntosIniciales = 0, medirTurnos = false }
 ) {
   const partidaId = randomUUID();
   const ahora = Date.now();
@@ -16,9 +17,19 @@ export async function crearPartida(
   await db.withTransactionAsync(async () => {
     await db.runAsync(
       `INSERT INTO partidas
-         (id, juego_id, expansiones, fecha_inicio, reanudada_en, creado_en, actualizado_en)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [partidaId, juegoId, JSON.stringify(expansiones), ahora, ahora, ahora, ahora]
+         (id, juego_id, expansiones, medir_turnos, fecha_inicio, reanudada_en,
+          creado_en, actualizado_en)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        partidaId,
+        juegoId,
+        JSON.stringify(expansiones),
+        medirTurnos ? 1 : 0,
+        ahora,
+        ahora,
+        ahora,
+        ahora,
+      ]
     );
 
     for (const [indice, jugadorId] of jugadorIds.entries()) {
@@ -45,7 +56,7 @@ export function cambiarExpansiones(db, id, expansiones) {
 // Devuelve la partida sin terminar con sus participantes, o null si no hay.
 export async function obtenerPartidaEnCurso(db) {
   const partida = await db.getFirstAsync(
-    `SELECT id, juego_id, expansiones, duracion, reanudada_en FROM partidas
+    `SELECT id, juego_id, expansiones, medir_turnos, duracion, reanudada_en FROM partidas
      WHERE estado = 'en_curso' AND borrado_en IS NULL
      ORDER BY creado_en DESC`
   );
@@ -53,15 +64,22 @@ export async function obtenerPartidaEnCurso(db) {
 
   const participantes = await listarParticipantes(db, partida.id);
   const jugadas = await listarJugadas(db, partida.id);
+  const turnos = await listarTurnos(db, partida.id);
 
-  return { ...partida, expansiones: JSON.parse(partida.expansiones), participantes, jugadas };
+  return {
+    ...partida,
+    expansiones: JSON.parse(partida.expansiones),
+    participantes,
+    jugadas,
+    turnos,
+  };
 }
 
 // Devuelve una partida concreta (también terminada), o null si no existe.
 export async function obtenerPartida(db, id) {
   const partida = await db.getFirstAsync(
-    `SELECT id, juego_id, expansiones, fecha_inicio, duracion, foto_uri FROM partidas
-     WHERE id = ? AND borrado_en IS NULL`,
+    `SELECT id, juego_id, expansiones, medir_turnos, fecha_inicio, duracion, foto_uri
+     FROM partidas WHERE id = ? AND borrado_en IS NULL`,
     [id]
   );
   if (!partida) return null;
@@ -241,6 +259,7 @@ export function finalizarPartida(db, partidaId) {
 
   return db.withTransactionAsync(async () => {
     await pausarPartida(db, partidaId);
+    await cerrarTurno(db, partidaId);
     await guardarClasificacion(db, partidaId);
 
     await db.runAsync(

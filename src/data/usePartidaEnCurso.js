@@ -15,6 +15,7 @@ import {
   pausarPartida,
   reanudarPartida,
 } from './partidas';
+import { pasarTurno, volverTurno } from './turnosPartida';
 
 // "partida" es undefined mientras carga y null si no hay ninguna en curso.
 export function usePartidaEnCurso() {
@@ -59,6 +60,8 @@ export function usePartidaEnCurso() {
           jugada.categoria
         ),
       }),
+    pasarTurno: () => ejecutar(pasarTurno, partida.id),
+    volverTurno: () => ejecutar(volverTurno, partida.id),
     pausar: () => ejecutar(pausarPartida, partida.id),
     reanudar: () => ejecutar(reanudarPartida, partida.id),
     descartar: () => ejecutar(descartarPartida, partida.id),

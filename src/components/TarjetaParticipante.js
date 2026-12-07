@@ -13,6 +13,7 @@ export default function TarjetaParticipante({
   jugadas,
   posicion,
   onPress,
+  children, // contenido extra, como el tiempo de sus turnos
 }) {
   const { id, nombre, color, total, ultima, ultima_categoria } = participante;
   // Categorías únicas con icono que tiene ahora mismo.
@@ -42,6 +43,7 @@ export default function TarjetaParticipante({
         <Text style={styles.total}>{total}</Text>
         <InsigniasUnicas categorias={insignias} />
       </View>
+      {children}
       <Text style={styles.detalle}>
         {ultima === null ? 'Sin jugadas' : `Última: ${conSigno(ultima)} ${nombreCategoria(categorias, ultima_categoria)}`}
       </Text>

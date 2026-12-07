@@ -4,9 +4,9 @@ import { SQL_JUEGOS_CON_PARTIDAS } from './misJuegos';
 
 const VERSION_COPIA = 1;
 // El orden importa: primero lo que otras tablas referencian.
-const TABLAS = ['jugadores', 'partidas', 'partida_jugadores', 'jugadas', 'mis_juegos'];
+const TABLAS = ['jugadores', 'partidas', 'partida_jugadores', 'jugadas', 'turnos', 'mis_juegos'];
 // Tablas que no existen en las copias antiguas.
-const OPCIONALES = ['mis_juegos'];
+const OPCIONALES = ['turnos', 'mis_juegos'];
 
 export async function exportarDatos(db) {
   const tablas = {};
