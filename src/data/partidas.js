@@ -111,6 +111,7 @@ export async function listarPartidasTerminadas(db, juegoId) {
       ...partida,
       expansiones: JSON.parse(partida.expansiones),
       participantes: await listarParticipantes(db, partida.id),
+      turnos: await listarTurnos(db, partida.id),
     }))
   );
 }

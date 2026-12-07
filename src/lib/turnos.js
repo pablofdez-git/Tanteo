@@ -28,3 +28,25 @@ export function resumenTurnos(participantes, turnos) {
     })
     .sort((a, b) => (a.media ?? Infinity) - (b.media ?? Infinity));
 }
+
+// El más rápido y el más lento en varias partidas, según la media de todos sus
+// turnos. Devuelve null si no hay al menos dos jugadores que comparar.
+export function rapidoYLento(partidas) {
+  const jugadores = new Map(); // id -> { nombre, total, cantidad }
+
+  for (const { participantes, turnos } of partidas) {
+    for (const fila of resumenTurnos(participantes, turnos)) {
+      if (fila.cantidad === 0) continue;
+      const jugador = jugadores.get(fila.id) ?? { nombre: fila.nombre, total: 0, cantidad: 0 };
+      jugador.total += fila.total;
+      jugador.cantidad += fila.cantidad;
+      jugadores.set(fila.id, jugador);
+    }
+  }
+  if (jugadores.size < 2) return null;
+
+  const ordenados = [...jugadores.values()]
+    .map((jugador) => ({ ...jugador, media: jugador.total / jugador.cantidad }))
+    .sort((a, b) => a.media - b.media);
+  return { rapido: ordenados[0], lento: ordenados[ordenados.length - 1] };
+}

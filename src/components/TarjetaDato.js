@@ -7,7 +7,9 @@ export default function TarjetaDato({ etiqueta, valor, detalle }) {
   return (
     <View style={styles.tarjeta}>
       <Text style={styles.texto}>{etiqueta}</Text>
-      <Text style={styles.valor}>{valor}</Text>
+      <Text style={styles.valor} numberOfLines={1} adjustsFontSizeToFit>
+        {valor}
+      </Text>
       <Text style={styles.texto}>{detalle}</Text>
     </View>
   );

@@ -5,9 +5,10 @@ import Placeholder from '../../src/components/Placeholder';
 import TarjetaDato from '../../src/components/TarjetaDato';
 import { useJuegoActual } from '../../src/data/juegoActual';
 import { useHistorial } from '../../src/data/useHistorial';
-import { formatearMinutos } from '../../src/lib/cronometro';
+import { formatearCorto, formatearMinutos } from '../../src/lib/cronometro';
 import { calcularEstadisticas } from '../../src/lib/estadisticas';
 import { formatearFecha } from '../../src/lib/fechas';
+import { rapidoYLento } from '../../src/lib/turnos';
 import { colors } from '../../src/theme';
 
 // Estadísticas generales del juego elegido.
@@ -28,6 +29,7 @@ export default function Estadisticas() {
   }
 
   const datos = calcularEstadisticas(partidas);
+  const ritmo = rapidoYLento(partidas); // null si no se han medido turnos
 
   return (
     <ScrollView style={styles.pantalla} contentContainerStyle={styles.contenido}>
@@ -52,6 +54,20 @@ export default function Estadisticas() {
           valor={datos.mediaGanadora}
           detalle="puntos por partida"
         />
+        {ritmo && (
+          <>
+            <TarjetaDato
+              etiqueta="Más rápido"
+              valor={ritmo.rapido.nombre}
+              detalle={`${formatearCorto(ritmo.rapido.media)} de media por turno`}
+            />
+            <TarjetaDato
+              etiqueta="Más lento"
+              valor={ritmo.lento.nombre}
+              detalle={`${formatearCorto(ritmo.lento.media)} de media por turno`}
+            />
+          </>
+        )}
       </View>
       <BarrasVictorias jugadores={datos.victorias} />
     </ScrollView>
